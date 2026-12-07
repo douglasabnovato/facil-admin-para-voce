@@ -1447,9 +1447,8 @@ header .container {
 }
 
 .stars {
-    color: #d97706; /* mesma cor das .stars-mini (#41): 3,19:1 sobre o branco */
+    /* A cor e o tamanho vêm de .card-depoimento-v4 .stars, onde estão todas as estrelas dos depoimentos */
     margin-bottom: 1rem;
-    font-size: 0.9rem;
 }
 
 /* ==========================================
