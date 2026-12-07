@@ -1441,13 +1441,13 @@ header .container {
 }
 
 .card-depoimento-v4 .stars {
-    color: #fbbf24;
+    color: #d97706; /* mesma cor das .stars-mini (#41): 3,19:1 sobre o branco */
     font-size: 0.85rem;
     letter-spacing: 2px;
 }
 
 .stars {
-    color: #fbbf24;
+    color: #d97706; /* mesma cor das .stars-mini (#41): 3,19:1 sobre o branco */
     margin-bottom: 1rem;
     font-size: 0.9rem;
 }

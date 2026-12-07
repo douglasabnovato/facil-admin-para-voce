@@ -138,7 +138,8 @@ test('o menu móvel aberto não tem violação', async ({ page }) => {
 // (e, no título em degradê, com cada cor da letra). Limite: usa só o RGB das paradas
 // e ignora imagens url(); serve porque os degradês desses fundos são opacos. Exige 4,5:1, ou 3:1 em texto grande (24 px, ou 18,66 px em negrito).
 // Com `minimo`, todo texto do seletor usa esse mínimo (3:1 para gráfico, como as setas e as estrelas).
-const medirDegrade = ({ seletor, minimo }) => {
+// Com `graficos`, mede também o elemento sem texto, pela cor dele (as estrelas em SVG usam currentColor).
+const medirDegrade = ({ seletor, minimo, graficos = false }) => {
   const cores = (t) => [...t.matchAll(/rgba?\(([^)]+)\)/g)].map((m) => m[1].split(/[ ,/]+/).filter(Boolean).map(Number));
   const luz = ([r, g, b]) => {
     const c = (v) => ((v /= 255) <= 0.03928 ? v / 12.92 : ((v + 0.055) / 1.055) ** 2.4);
@@ -152,7 +153,7 @@ const medirDegrade = ({ seletor, minimo }) => {
   const resultado = [];
   for (const el of document.querySelectorAll(seletor)) {
     const temTexto = [...el.childNodes].some((n) => n.nodeType === 3 && n.textContent.trim());
-    if (!temTexto || !el.getClientRects().length) continue;
+    if ((!temTexto && !graficos) || !el.getClientRects().length) continue;
     const cs = getComputedStyle(el);
     // Sobe até achar um fundo opaco; camadas translúcidas no caminho entram por cima.
     let fundo = null;
@@ -186,14 +187,15 @@ for (const tela of TELAS) {
   });
 }
 
-// As setas do carrossel e as estrelas das listas são símbolos que o axe não mede (nonBmp).
+// As setas do carrossel e as estrelas das listas são símbolos que o axe não mede (nonBmp), e as
+// estrelas dos depoimentos (.stars) são SVG com currentColor, que o axe também não mede (R19 UX/UI do #51).
 // As estrelas têm role="img" e as setas são o conteúdo dos botões: valem como gráfico (WCAG 1.4.11, 3:1).
 for (const tela of TELAS) {
-  test(`as setas do carrossel e as estrelas das listas têm 3:1 contra o fundo, no ${tela.nome}`, async ({ page }) => {
+  test(`as setas do carrossel e as estrelas das listas e dos depoimentos têm 3:1 contra o fundo, no ${tela.nome}`, async ({ page }) => {
     await page.setViewportSize(tela.viewport);
     await abrir(page);
-    const medidas = await page.evaluate(medirDegrade, { seletor: '.carrossel-setas button, .stars-mini', minimo: 3 });
-    expect(medidas.length).toBe(15);
+    const medidas = await page.evaluate(medirDegrade, { seletor: '.carrossel-setas button, .stars-mini, .stars', minimo: 3, graficos: true });
+    expect(medidas.length).toBe(20);
     expect(medidas.filter((m) => m.menor < m.minimo)).toEqual([]);
   });
 }
