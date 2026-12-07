@@ -167,7 +167,11 @@ const medirDegrade = ({ seletor, minimo, graficos = false }) => {
     }
     if (!fundo) continue;
     fundo = fundo.map((f) => camadas.reduce((base, c) => sobre(c, base), f.slice(0, 3)));
-    const letras = cs.backgroundClip === 'text' ? cores(cs.backgroundImage) : cores(cs.color);
+    // A opacity do elemento e dos ancestrais entra na alfa da letra (R19 da QA do #51); o limite
+    // é o mesmo de antes: o fundo é o 1º opaco do caminho, e a opacity de quem está abaixo da letra não entra.
+    let opacidade = 1;
+    for (let no = el; no; no = no.parentElement) opacidade *= Number(getComputedStyle(no).opacity);
+    const letras = (cs.backgroundClip === 'text' ? cores(cs.backgroundImage) : cores(cs.color)).map(([r, g, b, a = 1]) => [r, g, b, a * opacidade]);
     const tamanho = parseFloat(cs.fontSize);
     const grande = tamanho >= 24 || (tamanho >= 18.66 && Number(cs.fontWeight) >= 700);
     let menor = Infinity;
