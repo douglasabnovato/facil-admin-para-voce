@@ -33,14 +33,15 @@ const violacoes = async (page, escopo) => {
 // medir. Desligados, o axe mede quase tudo. Sobram, cada um com seletor e limite:
 // - o degradê azul (bgGradient): só no topo (#hero, 7 textos) e nos cartões azuis
 //   (.card-azul, 12 textos); o teste "texto sobre degradê" mede esses à parte;
-// - os símbolos ‹ › e ★ (nonBmp): só nas setas e nas estrelas das listas, no máximo 15;
+// - as setas do carrossel e as estrelas das listas (nonBmp): saem do axe e têm teste
+//   próprio, que mede 3:1 (gráfico, WCAG 1.4.11) contra o fundo (#41);
 // - a "sobreposição" (bgOverlap) no painel simulado (.widget-light-theme, 8 textos),
 //   que no celular muda entre máquinas; o teste próprio também mede esses textos.
 const EXCECOES = [
   { dentro: '#hero', motivo: 'bgGradient', alvo: /./, limite: 7 },
   { dentro: '.card-azul', motivo: 'bgGradient', alvo: /./, limite: 12 },
   { dentro: '.widget-light-theme', motivo: 'bgOverlap', alvo: /mock-card/, limite: 8 },
-  { fora: ['#hero', '.card-azul', '.widget-light-theme'], motivo: 'nonBmp', alvo: /carrossel-setas|stars-mini/, limite: 15 },
+  { fora: ['#hero', '.card-azul', '.widget-light-theme', '.carrossel-setas', '.stars-mini'] },
 ];
 
 const medirContraste = async (page, { dentro, fora = [], motivo, alvo, limite = 0 }) => {
@@ -136,7 +137,8 @@ test('o menu móvel aberto não tem violação', async ({ page }) => {
 // texto do topo, dos cartões azuis e do painel é comparado com cada cor do fundo
 // (e, no título em degradê, com cada cor da letra). Limite: usa só o RGB das paradas
 // e ignora imagens url(); serve porque os degradês desses fundos são opacos. Exige 4,5:1, ou 3:1 em texto grande (24 px, ou 18,66 px em negrito).
-const medirDegrade = () => {
+// Com `minimo`, todo texto do seletor usa esse mínimo (3:1 para gráfico, como as setas e as estrelas).
+const medirDegrade = ({ seletor, minimo }) => {
   const cores = (t) => [...t.matchAll(/rgba?\(([^)]+)\)/g)].map((m) => m[1].split(/[ ,/]+/).filter(Boolean).map(Number));
   const luz = ([r, g, b]) => {
     const c = (v) => ((v /= 255) <= 0.03928 ? v / 12.92 : ((v + 0.055) / 1.055) ** 2.4);
@@ -148,7 +150,7 @@ const medirDegrade = () => {
     return (l1 + 0.05) / (l2 + 0.05);
   };
   const resultado = [];
-  for (const el of document.querySelectorAll('#hero *, .card-azul *, .widget-light-theme *')) {
+  for (const el of document.querySelectorAll(seletor)) {
     const temTexto = [...el.childNodes].some((n) => n.nodeType === 3 && n.textContent.trim());
     if (!temTexto || !el.getClientRects().length) continue;
     const cs = getComputedStyle(el);
@@ -169,7 +171,7 @@ const medirDegrade = () => {
     const grande = tamanho >= 24 || (tamanho >= 18.66 && Number(cs.fontWeight) >= 700);
     let menor = Infinity;
     for (const f of fundo) for (const l of letras) menor = Math.min(menor, razao(sobre(l, f), f));
-    resultado.push({ texto: el.textContent.trim().slice(0, 40), menor: Number(menor.toFixed(2)), minimo: grande ? 3 : 4.5 });
+    resultado.push({ texto: el.textContent.trim().slice(0, 40), menor: Number(menor.toFixed(2)), minimo: minimo ?? (grande ? 3 : 4.5) });
   }
   return resultado;
 };
@@ -178,8 +180,20 @@ for (const tela of TELAS) {
   test(`o texto sem medida do axe tem contraste com todas as cores do fundo, no ${tela.nome}`, async ({ page }) => {
     await page.setViewportSize(tela.viewport);
     await abrir(page);
-    const medidas = await page.evaluate(medirDegrade);
+    const medidas = await page.evaluate(medirDegrade, { seletor: '#hero *, .card-azul *, .widget-light-theme *' });
     expect(medidas.length).toBeGreaterThanOrEqual(27);
+    expect(medidas.filter((m) => m.menor < m.minimo)).toEqual([]);
+  });
+}
+
+// As setas do carrossel e as estrelas das listas são símbolos que o axe não mede (nonBmp).
+// As estrelas têm role="img" e as setas são o conteúdo dos botões: valem como gráfico (WCAG 1.4.11, 3:1).
+for (const tela of TELAS) {
+  test(`as setas do carrossel e as estrelas das listas têm 3:1 contra o fundo, no ${tela.nome}`, async ({ page }) => {
+    await page.setViewportSize(tela.viewport);
+    await abrir(page);
+    const medidas = await page.evaluate(medirDegrade, { seletor: '.carrossel-setas button, .stars-mini', minimo: 3 });
+    expect(medidas.length).toBe(15);
     expect(medidas.filter((m) => m.menor < m.minimo)).toEqual([]);
   });
 }

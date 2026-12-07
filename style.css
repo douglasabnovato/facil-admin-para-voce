@@ -1174,7 +1174,8 @@ header .container {
 }
 
 .stars-mini {
-    color: #fbbf24;
+    /* Âmbar 600: 3,19:1 sobre o branco, o mínimo de gráfico (WCAG 1.4.11, #41); o #fbbf24 dava 1,67:1 */
+    color: #d97706;
     font-size: 0.75rem;
     letter-spacing: 1px;
     margin-bottom: 2px;
