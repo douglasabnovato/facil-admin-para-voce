@@ -142,10 +142,12 @@ Com o responsável:
 - Confirmar preços, selos, avaliações e depoimentos para tirar os avisos de ilustrativo ([#17](https://github.com/douglasabnovato/facil-admin-para-voce/issues/17)).
 - Enviar um pedido real e testar com alguém de fora ([#20](https://github.com/douglasabnovato/facil-admin-para-voce/issues/20)).
 - Decidir o destino do `deploy.yml` solto na raiz ([#24](https://github.com/douglasabnovato/facil-admin-para-voce/issues/24)).
+- Lançar a v0.1.0 depois da sprint ([#49](https://github.com/douglasabnovato/facil-admin-para-voce/issues/49)).
 
 Com o agente:
 
-- Medir o contraste das setas do carrossel e das estrelas das listas ([#41](https://github.com/douglasabnovato/facil-admin-para-voce/issues/41)).
+- O contraste das setas do carrossel e das estrelas das listas ([#41](https://github.com/douglasabnovato/facil-admin-para-voce/issues/41)): feito na sprint `developer/sprint-2026-12-10` (PR #51, 07/12/2026); chega ao site e fecha a issue quando a sprint entrar na `main`.
+- Abrir o README com o link e as telas ([#45](https://github.com/douglasabnovato/facil-admin-para-voce/issues/45)): o link já está no topo e as telas já estão no README (#47); falta conferir os critérios da issue e fechá-la.
 - Conferir o LCP a cada PR com o Lighthouse no CI ([#42](https://github.com/douglasabnovato/facil-admin-para-voce/issues/42)).
 - Tirar os 4 PNG não usados, com aval do responsável ([#21](https://github.com/douglasabnovato/facil-admin-para-voce/issues/21)).
 
