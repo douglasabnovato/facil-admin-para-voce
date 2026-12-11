@@ -25,7 +25,7 @@ Capturas de 09/12/2026, em WebP, a 375 px (celular) e 1440 px (computador), do b
 
 ---
 
-> **Estado em 16/11/2026:** Página estática no GitHub Pages. O envio usa o Formspree. Testes: `npm ci`, `npx playwright install chromium` e `npm test` (Node 22.12 ou mais novo), com o Formspree simulado. Veja [Estado e próximos passos](#estado-e-próximos-passos-ciclo-de-16112026) e [docs/MVP.md](docs/MVP.md).
+> **Estado em 09/12/2026 (última revisão do [MVP](docs/MVP.md)):** 10 de 12 critérios atendidos; os 2 parciais (5 e 9) dependem do responsável ([#19](https://github.com/douglasabnovato/facil-admin-para-voce/issues/19), [#33](https://github.com/douglasabnovato/facil-admin-para-voce/issues/33)). Página estática no GitHub Pages. O envio usa o Formspree. Testes: `npm ci`, `npx playwright install chromium` e `npm test` (Node 22.12 ou mais novo), com o Formspree simulado. Veja [Estado e próximos passos](#estado-e-próximos-passos-ciclo-de-16112026) e [docs/MVP.md](docs/MVP.md).
 
 ## 🚀 Sobre o Projeto
 
@@ -192,10 +192,12 @@ O link da demonstração está no topo deste README.
 | [docs/ANALISE.md](./docs/ANALISE.md) | Requisitos, diagnóstico, rubrica e notas |
 | [docs/ARQUITETURA.md](./docs/ARQUITETURA.md) | C4, contrato do lead e ADRs |
 | [docs/PLANO-DE-ACAO.md](./docs/PLANO-DE-ACAO.md) | Tarefas priorizadas por MoSCoW |
+| [docs/MVP.md](./docs/MVP.md) | Os 12 critérios do MVP, com evidência e data (fonte única do estado) |
 
 | Momento | Nota MVP | Situação |
 |---|---|---|
-| Antes (27/09/2026) | 4,01 | Reprovado — 13,7 MB de imagens, controles sem ação e publicação automática inativa |
-| Depois (27/09/2026) | 7,84 | Aprovado — faltam mover o workflow e decidir como rotular preços e avaliações |
+| Hoje (revisão de 09/12/2026, régua de 12 critérios) | 10 de 12 | Finalizado: sim. Parciais: 5 (conta do GoatCounter, #19) e 9 (página de privacidade, #33), os dois com o responsável. Fonte: [docs/MVP.md](docs/MVP.md) |
+| Antes (27/09/2026, rubrica antiga) | 4,01 | Reprovado — 13,7 MB de imagens, controles sem ação e publicação automática inativa |
+| Depois (27/09/2026, rubrica antiga) | 7,84 | Aprovado — faltam mover o workflow e decidir como rotular preços e avaliações |
 
 > **Publicação:** GitHub Pages direto da branch `main`, pasta raiz, sem workflow. Passo a passo em [docs/DEPLOY.md](docs/DEPLOY.md).
