@@ -25,7 +25,7 @@ Capturas de 09/12/2026, em WebP, a 375 px (celular) e 1440 px (computador), do b
 
 ---
 
-> **Estado em 09/12/2026 (última revisão do [MVP](docs/MVP.md)):** 10 de 12 critérios atendidos; os 2 parciais (5 e 9) dependem do responsável ([#19](https://github.com/douglasabnovato/facil-admin-para-voce/issues/19), [#33](https://github.com/douglasabnovato/facil-admin-para-voce/issues/33)). Página estática no GitHub Pages. O envio usa o Formspree. Testes: `npm ci`, `npx playwright install chromium` e `npm test` (Node 22.12 ou mais novo), com o Formspree simulado. Veja [Estado e próximos passos](#estado-e-próximos-passos-ciclo-de-16112026) e [docs/MVP.md](docs/MVP.md).
+> **Estado em 09/12/2026 (última revisão do [MVP](docs/MVP.md)):** 10 de 12 critérios atendidos. Os 2 parciais, a conta do GoatCounter ([#19](https://github.com/douglasabnovato/facil-admin-para-voce/issues/19)) e a página de privacidade ([#33](https://github.com/douglasabnovato/facil-admin-para-voce/issues/33)), dependem do responsável. Página estática no GitHub Pages; o envio usa o Formspree. Veja [Estado e próximos passos](#estado-e-próximos-passos-ciclo-de-16112026) e, para rodar, [Rodar os testes](#rodar-os-testes).
 
 ## 🚀 Sobre o Projeto
 
@@ -119,6 +119,8 @@ Desenvolvido por LearnTECH & FacilAdmin © 2026. Todos os direitos reservados.
 ## Estado e próximos passos (ciclo de 16/11/2026)
 
 Página publicada (HTTP 200 em 16/11/2026): https://douglasabnovato.github.io/facil-admin-para-voce/
+
+A revisão do MVP de 09/12/2026 manteve este estado: 10 de 12, com os mesmos 2 parciais ([docs/MVP.md](docs/MVP.md)).
 
 **Estado em 16/11/2026:** Vitrine (N2), 10 de 12 critérios atendidos; **Finalizado: sim**. Os 2 parciais dependem do responsável: a conta do GoatCounter (#19) e o prazo de guarda e o contato de privacidade (#33). Os alertas do Dependabot foram ligados em 16/11/2026 e mostram 0 abertos (15h06), com `npm audit --omit=dev` sem vulnerabilidades. A `main` exige os jobs `fluxo` e `links` verdes. Detalhes em [docs/MVP.md](docs/MVP.md).
 
