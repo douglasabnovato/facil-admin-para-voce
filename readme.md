@@ -25,7 +25,7 @@ Capturas de 09/12/2026, em WebP, a 375 px (celular) e 1440 px (computador), do b
 
 ---
 
-> **Estado em 09/12/2026 (última revisão do [MVP](docs/MVP.md)):** 10 de 12 critérios atendidos. Os 2 parciais, a conta do GoatCounter ([#19](https://github.com/douglasabnovato/facil-admin-para-voce/issues/19)) e a página de privacidade ([#33](https://github.com/douglasabnovato/facil-admin-para-voce/issues/33)), dependem do responsável. Página estática no GitHub Pages; o envio usa o Formspree. Veja [Estado e próximos passos](#estado-e-próximos-passos-ciclo-de-16112026) e, para rodar, [Rodar os testes](#rodar-os-testes).
+> **Estado em 09/12/2026 (última revisão do [MVP](docs/MVP.md)):** 10 de 12 critérios atendidos. Os 2 parciais, a conta do GoatCounter ([#19](https://github.com/douglasabnovato/facil-admin-para-voce/issues/19)) e o prazo de guarda e o contato de privacidade ([#33](https://github.com/douglasabnovato/facil-admin-para-voce/issues/33)), dependem do responsável. Página estática no GitHub Pages; o envio usa o Formspree. Veja [Estado e próximos passos](#estado-e-próximos-passos-ciclo-de-16112026) e, para rodar, [Rodar os testes](#rodar-os-testes).
 
 ## 🚀 Sobre o Projeto
 
@@ -128,7 +128,7 @@ A revisão do MVP de 09/12/2026 manteve este estado: 10 de 12, com os mesmos 2 p
 
 - axe-core no CI, no computador e no celular, com o contraste medido também no texto sobre degradê; o selo do topo passou de 3,1:1 para 5,6:1 ([#22](https://github.com/douglasabnovato/facil-admin-para-voce/issues/22), [#34](https://github.com/douglasabnovato/facil-admin-para-voce/issues/34), [PR #35](https://github.com/douglasabnovato/facil-admin-para-voce/pull/35)).
 - Página de privacidade ligada ao formulário: dados pedidos, finalidade, quem recebe e como pedir a exclusão ([#23](https://github.com/douglasabnovato/facil-admin-para-voce/issues/23), PR #35).
-- Critério 9 revisto: com os alertas do Dependabot ligados (0 abertos, 16/11/2026 15h06), segue Parcial só pela página de privacidade (#33).
+- Critério 9 revisto: com os alertas do Dependabot ligados (0 abertos, 16/11/2026 15h06), segue Parcial só pelo prazo de guarda e o contato de privacidade (#33).
 - LCP móvel medido de novo no site publicado, já com este ciclo na `main`: mediana 1,55 s (18/11/2026; era 2,20 s em 16/11), [#36](https://github.com/douglasabnovato/facil-admin-para-voce/issues/36).
 - Medição com GoatCounter pronta no código, sem cookie e só no site publicado, e teste dos avisos de conteúdo ilustrativo ([#31](https://github.com/douglasabnovato/facil-admin-para-voce/pull/31)).
 - `main` protegida, com os jobs `fluxo` e `links` obrigatórios ([#29](https://github.com/douglasabnovato/facil-admin-para-voce/pull/29)).
@@ -198,7 +198,7 @@ O link da demonstração está no topo deste README.
 
 | Momento | Nota MVP | Situação |
 |---|---|---|
-| Hoje (revisão de 09/12/2026, régua de 12 critérios) | 10 de 12 | Finalizado: sim. Parciais: 5 (conta do GoatCounter, #19) e 9 (página de privacidade, #33), os dois com o responsável. Fonte: [docs/MVP.md](docs/MVP.md) |
+| Hoje (revisão de 09/12/2026, régua de 12 critérios) | 10 de 12 | Finalizado: sim. Parciais: 5 (conta do GoatCounter, #19) e 9 (prazo de guarda e contato de privacidade, #33), os dois com o responsável. Fonte: [docs/MVP.md](docs/MVP.md) |
 | Antes (27/09/2026, rubrica antiga) | 4,01 | Reprovado — 13,7 MB de imagens, controles sem ação e publicação automática inativa |
 | Depois (27/09/2026, rubrica antiga) | 7,84 | Aprovado — faltam mover o workflow e decidir como rotular preços e avaliações |
 
