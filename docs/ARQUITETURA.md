@@ -7,7 +7,7 @@ flowchart LR
   S([Síndico / condomínio]) --> LP[Landing estática]
   F([Fornecedor]) --> LP
   LP -->|POST com origem=facil-admin-para-voce| FS[Formspree] -->|e-mail| E([Equipe FacilAdmin])
-  GH[GitHub Actions deploy.yml] --> P[GitHub Pages]
+  GH[branch main] --> P[GitHub Pages]
 ```
 
 ## 2. Estrutura
@@ -17,7 +17,6 @@ index.html        dobras da página (hero, categorias, personas, ofertas, pacote
 style.css         design system + bloco "ciclo MVP" (acessibilidade, contraste, estados)
 script.js         menu, rolagem, pacotes → orçamento, listas de destaque, formulário
 assets/*.webp     (novo) imagens otimizadas
-deploy.yml        workflow de publicação (precisa ir para .github/workflows/)
 docs/             análise, arquitetura e plano
 ```
 
