@@ -183,7 +183,37 @@ test('o formulário leva à página de privacidade, que explica o uso dos dados'
     await expect(page.locator(`#${id}`)).toBeVisible();
   }
   await expect(page.locator('#destinatario + p')).toContainText('Formspree');
+  // O script.js carrega o contador em toda visita: enquanto carregar, a página tem de dizer.
+  await expect(page.locator('#destinatario ~ p').nth(1)).toContainText(/GoatCounter.*IP/s);
+  await expect(page.locator('#medicao + p')).toContainText('carrega o contador');
+  // O prazo é decisão do responsável (#33): nenhum número entra aqui sem ela.
+  await expect(page.locator('#guarda + p')).not.toContainText(/\d+\s*(dias?|m[eê]s|meses|anos?)/i);
   await expect(page.locator('#direitos + p')).toContainText('excluir meus dados');
   await page.getByRole('link', { name: 'formulário', exact: true }).click();
   await expect(page.locator('#contact-form')).toBeVisible();
 });
+
+for (const largura of [1280, 375]) {
+  test(`em ${largura} px, quem lê a página de privacidade volta ao formulário com o texto que digitou`, async ({ page }) => {
+    await page.setViewportSize({ width: largura, height: 800 });
+    await page.goto('/');
+    await preencher(page);
+    await page.locator('#contact-form .form-privacy a').click();
+    // No começo e no fim da página, que é longa no celular.
+    const voltar = page.getByRole('link', { name: 'Voltar para o formulário' });
+    await expect(voltar).toHaveCount(2);
+    await voltar.last().click();
+    await expect(page.locator('#name')).toHaveValue('Ana Souza');
+    await expect(page.locator('#profile-type')).toHaveValue('condominio');
+    await expect(page.locator('#message')).toHaveValue(/limpeza para 40 unidades/);
+    await expect(page.locator('#contact-form')).toBeInViewport();
+  });
+
+  test(`em ${largura} px, quem abriu a página de privacidade direto chega ao formulário pelo link`, async ({ page }) => {
+    await page.setViewportSize({ width: largura, height: 800 });
+    await page.goto('/privacidade.html');
+    await page.locator('.privacidade-voltar').first().click();
+    await expect(page).toHaveURL(/\/index\.html#contato$/);
+    await expect(page.locator('#contact-form')).toBeInViewport();
+  });
+}

@@ -14,7 +14,7 @@
     <a href="#conteudo" class="skip-link">Pular para o conteúdo</a>
     <main id="conteudo" class="privacidade">
         <div class="container privacidade-texto">
-            <p><a href="./index.html" class="privacidade-voltar">Voltar para a página inicial</a></p>
+            <p><a href="./index.html#contato" class="privacidade-voltar">Voltar para o formulário</a></p>
             <h1>Privacidade no pedido de orçamento</h1>
             <p>Esta página explica o que acontece com os dados que você digita no formulário de pedido de orçamento, conforme a Lei Geral de Proteção de Dados (LGPD, Lei 13.709/2018).</p>
 
@@ -29,17 +29,36 @@
 
             <h2 id="destinatario">Quem recebe</h2>
             <p>O formulário é enviado pelo <a href="https://formspree.io/legal/privacy-policy" rel="noopener">Formspree</a>, serviço que recebe o pedido e o encaminha por e-mail à equipe do FacilAdmin Para Você. Ele age só como operador do envio, e o pedido fica guardado também na conta do Formspree.</p>
+            <p>O GoatCounter, um serviço de contagem de visitas, não recebe nada do que você digita. Mas, a cada visita à página inicial, o seu navegador se conecta a ele, e toda conexão mostra o endereço de internet (IP) do aparelho.</p>
 
             <h2 id="guarda">Por quanto tempo guardamos</h2>
             <p>O prazo de guarda ainda está em definição. Enquanto isso, você pode pedir a exclusão a qualquer momento, como explicado abaixo.</p>
 
             <h2 id="medicao">Medição de visitas</h2>
-            <p>Está prevista a contagem de visitas da página inicial com o GoatCounter, sem cookie. Quando começar, ela vai registrar que um pedido foi enviado, mas nada do que você digitou.</p>
+            <p>A página inicial carrega o contador do <a href="https://www.goatcounter.com/help/privacy" rel="noopener">GoatCounter</a>, que não usa cookie. Ele serve para contar as visitas e quantos pedidos foram enviados, e nada do que você digitou vai junto. Esta página não carrega o contador.</p>
 
             <h2 id="direitos">Seus direitos e como pedir a exclusão</h2>
             <p>A LGPD (art. 18) garante confirmar se tratamos seus dados, acessá-los, corrigi-los e pedir a exclusão. Enquanto o canal próprio não existe, envie um novo pedido pelo <a href="./index.html#contato">formulário</a>, com o mesmo e-mail, e escreva na mensagem o que deseja (por exemplo, "excluir meus dados"). Esse pedido serve só para atender ao que você pediu.</p>
+
+            <p><a href="./index.html#contato" class="privacidade-voltar">Voltar para o formulário</a></p>
         </div>
     </main>
+
+    <script>
+        // Quem veio do formulário volta pelo histórico: o navegador devolve o texto já digitado (#33).
+        // Sem histórico (outra aba, link direto) ou sem JavaScript, o link leva ao formulário.
+        const inicio = new URL("./", location.href).href;
+        const veioDoSite = [inicio, inicio + "index.html"].includes(document.referrer.split(/[?#]/)[0]);
+        if (veioDoSite && history.length > 1) {
+            document.querySelectorAll(".privacidade-voltar").forEach((link) =>
+                link.addEventListener("click", (evento) => {
+                    if (evento.ctrlKey || evento.metaKey || evento.shiftKey || evento.altKey) return;
+                    evento.preventDefault();
+                    history.back();
+                }),
+            );
+        }
+    </script>
 </body>
 
 </html>
