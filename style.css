@@ -292,6 +292,28 @@ header .container {
     -webkit-text-fill-color: transparent;
 }
 
+/* No fundo azul, o botão principal é claro (13:1); o azul sobre azul quase sumia */
+.hero-section .btn-primary {
+    background-color: #ffffff;
+    color: var(--primary-blue) !important;
+    box-shadow: 0 6px 20px rgba(0, 0, 0, 0.25);
+}
+
+.hero-section .btn-primary:hover {
+    background-color: #dbeafe;
+}
+
+.hero-section .btn-secondary {
+    background-color: transparent;
+    color: #ffffff;
+    border-color: rgba(255, 255, 255, 0.7);
+}
+
+.hero-section .btn-secondary:hover {
+    background-color: rgba(255, 255, 255, 0.12);
+    border-color: #ffffff;
+}
+
 .badge-tech {
     display: inline-block;
     padding: 6px 14px;
@@ -2039,22 +2061,6 @@ footer {
     color: var(--text-muted);
 }
 
-.social-icons {
-    display: flex;
-    gap: 1.2rem;
-}
-
-.social-icons a {
-    color: var(--text-muted);
-    font-size: 1.1rem;
-    transition: color 0.3s ease, transform 0.3s ease;
-}
-
-.social-icons a:hover {
-    color: var(--primary-blue);
-    transform: translateY(-2px);
-}
-
 /* ==========================================================================
    RESPONSIVIDADE BLINDADA (MEDIA QUERIES)
    ========================================================================== */
@@ -2327,11 +2333,6 @@ header.scrolled {
 .form-feedback[hidden],
 form[hidden] {
   display: none !important;
-}
-
-.social-pending {
-  opacity: 0.6;
-  pointer-events: none;
 }
 
 @media (prefers-reduced-motion: reduce) {

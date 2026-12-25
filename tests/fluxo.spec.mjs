@@ -285,3 +285,34 @@ test('o link compartilhado mostra um cartão com a imagem no tamanho declarado',
   }, caminho);
   expect(tamanho).toEqual([await meta('image:width'), await meta('image:height')]);
 });
+
+test('nenhum link leva a lugar nenhum, nenhum ícone fica vazio e a aba tem ícone', async ({ page }) => {
+  await page.goto('/');
+  await expect(page.locator('a[href="#"]')).toHaveCount(0);
+  // Ícone da fonte retirada vira quadrado vazio; e todo <use> tem de achar o desenho.
+  await expect(page.locator('i[class*="fa-"]')).toHaveCount(0);
+  const semDesenho = await page.evaluate(() => [...document.querySelectorAll('svg.icone use')]
+    .map((u) => u.getAttribute('href')).filter((h) => !document.querySelector(h)));
+  expect(semDesenho).toEqual([]);
+  for (const href of await page.locator('link[rel="icon"], link[rel="apple-touch-icon"]').evaluateAll((l) => l.map((e) => e.href))) {
+    expect((await page.request.get(href)).status(), href).toBe(200);
+  }
+});
+
+test('a página não promete o que ainda não existe', async ({ page }) => {
+  await page.goto('/');
+  const texto = (await page.locator('body').textContent()).replace(/\s+/g, ' ');
+  for (const promessa of [/homologad/i, /plataforma oficial/i, /certificado pelo/i, /atendimento imediato/i, /em instantes/i]) {
+    expect(texto).not.toMatch(promessa);
+  }
+  // Prazo só aparece como objetivo ou meta.
+  for (const m of texto.matchAll(/.{0,40}até 24 ?h/g)) expect(m[0]).toMatch(/Objetivo|Meta/);
+});
+
+test('o botão principal do topo se destaca do fundo e cada botão dos destaques diz o serviço', async ({ page }) => {
+  await page.goto('/');
+  await expect(page.locator('#hero .btn-primary')).toHaveCSS('background-color', 'rgb(255, 255, 255)');
+  const nomes = await page.locator('.btn-mini-add').evaluateAll((b) => b.map((e) => e.getAttribute('aria-label')));
+  expect(new Set(nomes).size).toBe(nomes.length);
+  expect(nomes.every((n) => /^Pedir orçamento de .+/.test(n))).toBe(true);
+});
