@@ -183,7 +183,138 @@ test('o formulário leva à página de privacidade, que explica o uso dos dados'
     await expect(page.locator(`#${id}`)).toBeVisible();
   }
   await expect(page.locator('#destinatario + p')).toContainText('Formspree');
+  // O script.js carrega o contador em toda visita: enquanto carregar, a página tem de dizer.
+  await expect(page.locator('#destinatario ~ p').nth(1)).toContainText(/GoatCounter.*IP/s);
+  await expect(page.locator('#medicao + p')).toContainText('carrega o contador');
+  // Prazo e contato decididos pelo responsável em 25/12/2026 (#33).
+  await expect(page.locator('#guarda + p')).toContainText('até 12 meses');
+  await expect(page.locator('#controlador + p')).toContainText('formulário');
+  await expect(page.locator('main')).not.toContainText('em definição');
   await expect(page.locator('#direitos + p')).toContainText('excluir meus dados');
-  await page.getByRole('link', { name: 'formulário', exact: true }).click();
+  await page.locator('#direitos + p').getByRole('link', { name: 'formulário', exact: true }).click();
   await expect(page.locator('#contact-form')).toBeVisible();
+});
+
+for (const largura of [1280, 375]) {
+  test(`em ${largura} px, quem lê a página de privacidade volta ao formulário com o texto que digitou`, async ({ page }) => {
+    await page.setViewportSize({ width: largura, height: 800 });
+    await page.goto('/');
+    await preencher(page);
+    await page.locator('#contact-form .form-privacy a').click();
+    // No começo e no fim da página, que é longa no celular.
+    const voltar = page.getByRole('link', { name: 'Voltar para o formulário' });
+    await expect(voltar).toHaveCount(2);
+    await voltar.last().click();
+    await expect(page.locator('#name')).toHaveValue('Ana Souza');
+    await expect(page.locator('#profile-type')).toHaveValue('condominio');
+    await expect(page.locator('#message')).toHaveValue(/limpeza para 40 unidades/);
+    await expect(page.locator('#contact-form')).toBeInViewport();
+  });
+
+  test(`em ${largura} px, quem abriu a página de privacidade direto chega ao formulário pelo link`, async ({ page }) => {
+    await page.setViewportSize({ width: largura, height: 800 });
+    await page.goto('/privacidade.html');
+    await page.locator('.privacidade-voltar').first().click();
+    await expect(page).toHaveURL(/\/index\.html#contato$/);
+    await expect(page.locator('#contact-form')).toBeInViewport();
+  });
+}
+
+test('a lista de pacotes volta com a pessoa, segue editável e vai no envio', async ({ page }) => {
+  let enviado = '';
+  await page.route(FORMSPREE, (r) => {
+    enviado = r.request().postData() ?? '';
+    return r.fulfill({ status: 200, json: { ok: true } });
+  });
+  await page.goto('/');
+  await page.locator('.js-orcamento').nth(0).click();
+  await page.locator('.js-orcamento').nth(1).click();
+  await page.locator('#name').fill('Ana Souza');
+  await page.locator('#phone').fill('32999990000');
+  await page.locator('#email').fill('ana@exemplo.com');
+  const mensagem = await page.locator('#message').inputValue();
+  await page.locator('#contact-form .form-privacy a').click();
+  await page.getByRole('link', { name: 'Voltar para o formulário' }).first().click();
+
+  const lista = page.locator('#pedido-lista li');
+  await expect(lista).toHaveCount(2);
+  await expect(page.locator('#pedido-total')).toHaveText('2');
+  await expect(page.locator('#message')).toHaveValue(mensagem);
+
+  // A mensagem automática continua acompanhando a lista.
+  const primeiro = (await lista.nth(0).locator('span').textContent()).split(' — ')[0];
+  await lista.nth(0).getByRole('button').click();
+  await expect(lista).toHaveCount(1);
+  await expect(page.locator('#message')).not.toHaveValue(new RegExp(primeiro));
+
+  await page.locator('#contact-form .btn-submit').click();
+  await expect(page.locator('#form-feedback')).toBeVisible();
+  const guardados = await page.evaluate(() => history.state.pedido.length);
+  expect(enviado).toContain('itens_pedido');
+  expect(enviado).toContain('quantidade 1');
+  // Depois do envio não sobra pedido guardado.
+  expect(guardados).toBe(0);
+});
+
+test('a mensagem que a pessoa escreveu não muda quando a lista volta', async ({ page }) => {
+  await page.goto('/');
+  await page.locator('.js-orcamento').first().click();
+  await page.locator('#message').fill('Preciso para março, com visita antes.');
+  await page.locator('#contact-form .form-privacy a').click();
+  await page.getByRole('link', { name: 'Voltar para o formulário' }).first().click();
+  await expect(page.locator('#pedido-lista li')).toHaveCount(1);
+  await expect(page.locator('#message')).toHaveValue('Preciso para março, com visita antes.');
+});
+
+test('o link compartilhado mostra um cartão com a imagem no tamanho declarado', async ({ page }) => {
+  await page.goto('/');
+  const meta = (p) => page.locator(`meta[property="og:${p}"]`).getAttribute('content');
+  const site = 'https://douglasabnovato.github.io/facil-admin-para-voce/';
+  expect(await meta('url')).toBe(site);
+  expect(await meta('title')).toContain('FacilAdmin Para Você');
+  expect(await meta('description')).toContain('pré-lançamento');
+  const imagem = await meta('image');
+  expect(imagem.startsWith(site)).toBe(true);
+  const caminho = '/' + imagem.slice(site.length);
+  const resposta = await page.request.get(caminho);
+  expect(resposta.headers()['content-type']).toBe('image/jpeg');
+  expect((await resposta.body()).length).toBeLessThan(300_000);
+  const tamanho = await page.evaluate(async (src) => {
+    const img = new Image();
+    img.src = src;
+    await img.decode();
+    return [String(img.naturalWidth), String(img.naturalHeight)];
+  }, caminho);
+  expect(tamanho).toEqual([await meta('image:width'), await meta('image:height')]);
+});
+
+test('nenhum link leva a lugar nenhum, nenhum ícone fica vazio e a aba tem ícone', async ({ page }) => {
+  await page.goto('/');
+  await expect(page.locator('a[href="#"]')).toHaveCount(0);
+  // Ícone da fonte retirada vira quadrado vazio; e todo <use> tem de achar o desenho.
+  await expect(page.locator('i[class*="fa-"]')).toHaveCount(0);
+  const semDesenho = await page.evaluate(() => [...document.querySelectorAll('svg.icone use')]
+    .map((u) => u.getAttribute('href')).filter((h) => !document.querySelector(h)));
+  expect(semDesenho).toEqual([]);
+  for (const href of await page.locator('link[rel="icon"], link[rel="apple-touch-icon"]').evaluateAll((l) => l.map((e) => e.href))) {
+    expect((await page.request.get(href)).status(), href).toBe(200);
+  }
+});
+
+test('a página não promete o que ainda não existe', async ({ page }) => {
+  await page.goto('/');
+  const texto = (await page.locator('body').textContent()).replace(/\s+/g, ' ');
+  for (const promessa of [/homologad/i, /plataforma oficial/i, /certificado pelo/i, /atendimento imediato/i, /em instantes/i]) {
+    expect(texto).not.toMatch(promessa);
+  }
+  // Prazo só aparece como objetivo ou meta.
+  for (const m of texto.matchAll(/.{0,40}até 24 ?h/g)) expect(m[0]).toMatch(/Objetivo|Meta/);
+});
+
+test('o botão principal do topo se destaca do fundo e cada botão dos destaques diz o serviço', async ({ page }) => {
+  await page.goto('/');
+  await expect(page.locator('#hero .btn-primary')).toHaveCSS('background-color', 'rgb(255, 255, 255)');
+  const nomes = await page.locator('.btn-mini-add').evaluateAll((b) => b.map((e) => e.getAttribute('aria-label')));
+  expect(new Set(nomes).size).toBe(nomes.length);
+  expect(nomes.every((n) => /^Pedir orçamento de .+/.test(n))).toBe(true);
 });
