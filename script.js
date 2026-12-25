@@ -19,10 +19,11 @@ if (deveMedir()) {
   document.head.appendChild(gc);
 }
 
-/* Registra um evento só com o nome; nada do que foi digitado vai junto. */
+/* Registra um evento só com o projeto e o nome, porque vários sites usam a mesma conta (a visita já traz o projeto no caminho); nada do que foi digitado vai junto. */
 const registrarEvento = (nome) => {
+  const path = `facil-admin-para-voce/${nome}`;
   if (window.goatcounter && window.goatcounter.count) {
-    window.goatcounter.count({ path: nome, title: nome, event: true });
+    window.goatcounter.count({ path, title: path, event: true });
   }
 };
 

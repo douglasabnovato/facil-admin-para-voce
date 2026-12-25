@@ -174,6 +174,27 @@ test('no site publicado o script do GoatCounter usa o código do portfólio', as
   );
 });
 
+test('o envio com sucesso conta um pedido-orcamento, e a falha não conta', async ({ page }) => {
+  let status = 500;
+  await page.route(FORMSPREE, (r) => r.fulfill({ status, json: {} }));
+  await page.goto('/');
+  await page.evaluate(() => {
+    window.eventos = [];
+    window.goatcounter = { count: (evento) => window.eventos.push(evento) };
+  });
+  const form = await preencher(page);
+  await form.locator('.btn-submit').click();
+  await expect(page.locator('#form-status')).not.toBeEmpty();
+  expect(await page.evaluate(() => window.eventos)).toEqual([]);
+  status = 200;
+  await form.locator('.btn-submit').click();
+  await expect(page.locator('#form-feedback')).toBeVisible();
+  const eventos = await page.evaluate(() => window.eventos);
+  expect(eventos).toHaveLength(1);
+  expect(eventos[0]).toMatchObject({ path: 'facil-admin-para-voce/pedido-orcamento', event: true });
+  expect(JSON.stringify(eventos)).not.toContain('ana@exemplo.com');
+});
+
 test('o formulário leva à página de privacidade, que explica o uso dos dados', async ({ page }) => {
   await page.goto('/');
   await page.locator('#contact-form .form-privacy a').click();
