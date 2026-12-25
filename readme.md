@@ -69,6 +69,8 @@ Vitrine (N2): 10 de 12 critérios atendidos. Os 2 parciais:
 | [ANALISE.md](docs/ANALISE.md), [AVALIACAO.md](docs/AVALIACAO.md), [PLANO-ESTRATEGICO.md](docs/PLANO-ESTRATEGICO.md), [PLANO-DE-ACAO.md](docs/PLANO-DE-ACAO.md) e [claudeia/](docs/claudeia/) | Registros históricos |
 
 ## Licença
-Desenvolvido por LearnTECH & FacilAdmin © 2026. Todos os direitos reservados.
+[MIT](LICENSE), para o código. A fonte Poppins usa a [OFL](fonts/OFL.txt), e os ícones são do Font Awesome Free (CC BY 4.0).
+
+Desenvolvido por LearnTECH & FacilAdmin, 2026.
 
 *feito por LearnTECH*
