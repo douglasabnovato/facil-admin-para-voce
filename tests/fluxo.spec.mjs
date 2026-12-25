@@ -263,3 +263,25 @@ test('a mensagem que a pessoa escreveu não muda quando a lista volta', async ({
   await expect(page.locator('#pedido-lista li')).toHaveCount(1);
   await expect(page.locator('#message')).toHaveValue('Preciso para março, com visita antes.');
 });
+
+test('o link compartilhado mostra um cartão com a imagem no tamanho declarado', async ({ page }) => {
+  await page.goto('/');
+  const meta = (p) => page.locator(`meta[property="og:${p}"]`).getAttribute('content');
+  const site = 'https://douglasabnovato.github.io/facil-admin-para-voce/';
+  expect(await meta('url')).toBe(site);
+  expect(await meta('title')).toContain('FacilAdmin Para Você');
+  expect(await meta('description')).toContain('pré-lançamento');
+  const imagem = await meta('image');
+  expect(imagem.startsWith(site)).toBe(true);
+  const caminho = '/' + imagem.slice(site.length);
+  const resposta = await page.request.get(caminho);
+  expect(resposta.headers()['content-type']).toBe('image/jpeg');
+  expect((await resposta.body()).length).toBeLessThan(300_000);
+  const tamanho = await page.evaluate(async (src) => {
+    const img = new Image();
+    img.src = src;
+    await img.decode();
+    return [String(img.naturalWidth), String(img.naturalHeight)];
+  }, caminho);
+  expect(tamanho).toEqual([await meta('image:width'), await meta('image:height')]);
+});
