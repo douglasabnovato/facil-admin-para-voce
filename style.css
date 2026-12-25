@@ -2435,6 +2435,17 @@ form[hidden] {
   color: var(--primary-blue);
   font-size: 1.2rem;
   margin: 1.75rem 0 0.5rem;
+  text-align: left;
+}
+
+.privacidade-texto p + p {
+  margin-top: 0.75rem;
+}
+
+/* Alvo de toque de pelo menos 24 px (WCAG 2.5.8) para o link fora de frase */
+.privacidade-voltar {
+  display: inline-block;
+  padding: 0.3rem 0;
 }
 
 .privacidade-texto a,
