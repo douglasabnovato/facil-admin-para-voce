@@ -186,8 +186,16 @@ document.addEventListener("DOMContentLoaded", () => {
     return !message;
   };
 
+  /* Ao apertar "Enviar", a mensagem de erro do campo que perde o foco empurraria o botão, e o clique se perderia.
+     Nesse momento a validação fica para o envio, que confere todos os campos. */
+  let pressingSubmit = false;
+  submitButton.addEventListener("pointerdown", () => { pressingSubmit = true; });
+  ["pointerup", "pointercancel"].forEach((type) => window.addEventListener(type, () => { pressingSubmit = false; }));
+
   Object.keys(rules).forEach((name) => {
-    form.elements[name].addEventListener("blur", () => validateField(name));
+    form.elements[name].addEventListener("blur", () => {
+      if (!pressingSubmit) validateField(name);
+    });
   });
 
   form.addEventListener("submit", async (event) => {

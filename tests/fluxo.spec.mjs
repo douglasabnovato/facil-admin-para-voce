@@ -339,3 +339,25 @@ test('o botão principal do topo se destaca do fundo e cada botão dos destaques
   expect(new Set(nomes).size).toBe(nomes.length);
   expect(nomes.every((n) => /^Pedir orçamento de .+/.test(n))).toBe(true);
 });
+
+for (const width of [375, 1366]) {
+  test(`em ${width} px, o primeiro clique em Enviar conta mesmo com o último campo inválido`, async ({ page }) => {
+    await page.setViewportSize({ width, height: 800 });
+    await page.goto('/');
+    const form = await preencher(page);
+    await form.locator('[name="message"]').fill('oi');
+    await page.evaluate(() => {
+      window.envios = 0;
+      document.querySelector('form').addEventListener('submit', () => { window.envios += 1; }, true);
+    });
+    const botao = form.locator('.btn-submit');
+    await botao.evaluate((b) => b.scrollIntoView({ block: 'center', behavior: 'instant' }));
+    const caixa = await botao.boundingBox();
+    // Aperta perto do topo do botão: é onde ele escapava do dedo quando o erro aparecia
+    await page.mouse.move(caixa.x + caixa.width / 2, caixa.y + 5);
+    await page.mouse.down();
+    await page.mouse.up();
+    expect(await page.evaluate(() => window.envios)).toBe(1);
+    await expect(form.locator('[name="message"]')).toHaveAttribute('aria-invalid', 'true');
+  });
+}
