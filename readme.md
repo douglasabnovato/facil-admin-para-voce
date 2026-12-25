@@ -50,10 +50,10 @@ O GitHub Pages publica a `main`, que só recebe PR com os jobs `fluxo` e `links`
 
 ## Estado em 25/12/2026
 
-Vitrine (N2): 10 de 12 critérios atendidos. Os 2 parciais dependem do responsável:
+Vitrine (N2): 10 de 12 critérios atendidos. Os 2 parciais:
 
 - **Medição de uso:** a conta do GoatCounter ([#19](https://github.com/douglasabnovato/facil-admin-para-voce/issues/19)).
-- **Privacidade:** o prazo de guarda e o canal de contato ([#33](https://github.com/douglasabnovato/facil-admin-para-voce/issues/33)).
+- **Privacidade:** guarda de 12 meses e contato pelo formulário, já decididos, à espera da publicação ([#33](https://github.com/douglasabnovato/facil-admin-para-voce/issues/33)).
 
 0 alertas do Dependabot em 25/12/2026.
 

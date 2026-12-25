@@ -186,10 +186,12 @@ test('o formulário leva à página de privacidade, que explica o uso dos dados'
   // O script.js carrega o contador em toda visita: enquanto carregar, a página tem de dizer.
   await expect(page.locator('#destinatario ~ p').nth(1)).toContainText(/GoatCounter.*IP/s);
   await expect(page.locator('#medicao + p')).toContainText('carrega o contador');
-  // O prazo é decisão do responsável (#33): nenhum número entra aqui sem ela.
-  await expect(page.locator('#guarda + p')).not.toContainText(/\d+\s*(dias?|m[eê]s|meses|anos?)/i);
+  // Prazo e contato decididos pelo responsável em 25/12/2026 (#33).
+  await expect(page.locator('#guarda + p')).toContainText('até 12 meses');
+  await expect(page.locator('#controlador + p')).toContainText('formulário');
+  await expect(page.locator('main')).not.toContainText('em definição');
   await expect(page.locator('#direitos + p')).toContainText('excluir meus dados');
-  await page.getByRole('link', { name: 'formulário', exact: true }).click();
+  await page.locator('#direitos + p').getByRole('link', { name: 'formulário', exact: true }).click();
   await expect(page.locator('#contact-form')).toBeVisible();
 });
 
