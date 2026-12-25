@@ -76,6 +76,7 @@ document.addEventListener("DOMContentLoaded", () => {
   const orderField = document.getElementById("itens-pedido");
   let autoMessage = "";
 
+  const orderText = (lines) => (lines.length ? `Quero orçamento de: ${lines.join("; ")}.` : "");
   const describe = (product, { metric, quantity }) => `${product}${metric ? ` — ${metric}` : ""}, quantidade ${quantity}`;
 
   /* Redesenha a lista e, se a pessoa não escreveu a própria mensagem, refaz o texto do pedido. */
@@ -104,15 +105,26 @@ document.addEventListener("DOMContentLoaded", () => {
     orderField.value = lines.join("; ");
     const message = form.elements.message;
     if (message.value === "" || message.value === autoMessage) {
-      autoMessage = lines.length ? `Quero orçamento de: ${lines.join("; ")}.` : "";
+      autoMessage = orderText(lines);
       message.value = autoMessage;
     }
+    /* Guarda a lista só nesta entrada do histórico da aba: quem lê a privacidade e volta a reencontra (#33). */
+    history.replaceState({ ...history.state, pedido: [...order] }, "");
   };
 
   const addToOrder = (product, metric, quantity) => {
     order.set(product, { metric, quantity });
     renderOrder();
   };
+
+  /* Depois da volta, o navegador já devolveu os campos; aqui volta a lista. A mensagem da pessoa não muda. */
+  window.addEventListener("pageshow", () => {
+    const saved = history.state?.pedido;
+    if (order.size > 0 || !Array.isArray(saved) || saved.length === 0) return;
+    saved.forEach(([product, item]) => order.set(product, item));
+    autoMessage = orderText(saved.map(([product, item]) => describe(product, item)));
+    renderOrder();
+  });
 
   const clearOrder = () => {
     order.clear();

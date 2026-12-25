@@ -217,3 +217,49 @@ for (const largura of [1280, 375]) {
     await expect(page.locator('#contact-form')).toBeInViewport();
   });
 }
+
+test('a lista de pacotes volta com a pessoa, segue editável e vai no envio', async ({ page }) => {
+  let enviado = '';
+  await page.route(FORMSPREE, (r) => {
+    enviado = r.request().postData() ?? '';
+    return r.fulfill({ status: 200, json: { ok: true } });
+  });
+  await page.goto('/');
+  await page.locator('.js-orcamento').nth(0).click();
+  await page.locator('.js-orcamento').nth(1).click();
+  await page.locator('#name').fill('Ana Souza');
+  await page.locator('#phone').fill('32999990000');
+  await page.locator('#email').fill('ana@exemplo.com');
+  const mensagem = await page.locator('#message').inputValue();
+  await page.locator('#contact-form .form-privacy a').click();
+  await page.getByRole('link', { name: 'Voltar para o formulário' }).first().click();
+
+  const lista = page.locator('#pedido-lista li');
+  await expect(lista).toHaveCount(2);
+  await expect(page.locator('#pedido-total')).toHaveText('2');
+  await expect(page.locator('#message')).toHaveValue(mensagem);
+
+  // A mensagem automática continua acompanhando a lista.
+  const primeiro = (await lista.nth(0).locator('span').textContent()).split(' — ')[0];
+  await lista.nth(0).getByRole('button').click();
+  await expect(lista).toHaveCount(1);
+  await expect(page.locator('#message')).not.toHaveValue(new RegExp(primeiro));
+
+  await page.locator('#contact-form .btn-submit').click();
+  await expect(page.locator('#form-feedback')).toBeVisible();
+  const guardados = await page.evaluate(() => history.state.pedido.length);
+  expect(enviado).toContain('itens_pedido');
+  expect(enviado).toContain('quantidade 1');
+  // Depois do envio não sobra pedido guardado.
+  expect(guardados).toBe(0);
+});
+
+test('a mensagem que a pessoa escreveu não muda quando a lista volta', async ({ page }) => {
+  await page.goto('/');
+  await page.locator('.js-orcamento').first().click();
+  await page.locator('#message').fill('Preciso para março, com visita antes.');
+  await page.locator('#contact-form .form-privacy a').click();
+  await page.getByRole('link', { name: 'Voltar para o formulário' }).first().click();
+  await expect(page.locator('#pedido-lista li')).toHaveCount(1);
+  await expect(page.locator('#message')).toHaveValue('Preciso para março, com visita antes.');
+});
