@@ -39,13 +39,18 @@ Já estava pronto do ciclo anterior: `.nojekyll`, imagens em WebP e formulário 
 - O `deploy.yml` na raiz não roda (fica fora de `.github/workflows/`). A escolha entre apagá-lo e publicar por Actions é do responsável (#24).
 - A medição (GoatCounter) depende da conta do responsável (#19).
 
+### Limites do GitHub Pages (25/12/2026)
+
+- O Pages não deixa configurar cabeçalhos. Todo arquivo sai com `cache-control: max-age=600`, e não há `nosniff`, `Referrer-Policy` nem `X-Frame-Options`. É um limite da hospedagem, não uma falha do site.
+- O cartão do link compartilhado usa `assets/cartao.jpg` (1200×630) com o endereço completo no `index.html`. Se o domínio mudar, trocar lá.
+
 ## 4. Passo a passo (para conferir ou refazer)
 
 ### Etapa 1 · Conferir localmente
 
 1. `npm ci` e `npm run links`.
 2. `npx playwright install chromium` e `npm test` (Node 22.12 ou mais novo).
-3. Para abrir no navegador: `npx http-server . -p 4173`, e visitar http://127.0.0.1:4173.
+3. Para abrir no navegador: `npx --no-install http-server . -p 4173 -a 127.0.0.1`, e visitar http://127.0.0.1:4173.
 
 ### Etapa 2 · Publicar
 

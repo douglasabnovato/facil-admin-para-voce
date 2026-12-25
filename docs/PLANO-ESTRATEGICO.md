@@ -1,5 +1,7 @@
 # Plano estratégico — facil-admin-para-voce
 
+> **Registro histórico.** O estado de hoje está em [MVP.md](MVP.md).
+
 > Criado em 31/10/2026. Diagnóstico em `AVALIACAO.md`; critérios em `MVP.md`.
 
 ## Objetivo

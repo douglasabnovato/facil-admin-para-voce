@@ -25,6 +25,7 @@
 
 ## Histórico
 
+- 25/12/2026: segue 10 de 12, com os mesmos parciais (#19 e #33) e 0 alertas do Dependabot. Entraram o cartão do link compartilhado e o README novo, com o texto antigo em [HISTORICO.md](HISTORICO.md). Na branch, 40 testes, 0 falhas, na máquina local. O GitHub Pages não permite cabeçalhos nem cache próprios: limite registrado em [DEPLOY.md](DEPLOY.md).
 - 09/12/2026: auditoria do MVP contra o código, sem mudar nenhuma situação (10 de 12). Os critérios 3, 8 e 11 citam o CI da sprint (33 testes, run 47934519821, com o teste das setas e das estrelas da #41); a `main` no ar segue com 31. 0 alertas do Dependabot (`gh api ".../dependabot/alerts?state=open&per_page=100" --jq length`: 0).
 - 18/11/2026: segue 10 de 12. O critério 7 foi medido de novo no site publicado, já com o ciclo de 16/11 na `main` (`9763a52`): mediana de 1,55 s (era 2,20 s na `main` `5210470`), #36.
 - 16/11/2026, 15h06: segue 10 de 12. O responsável ligou os alertas do Dependabot (antes a API respondia 403; engenharia#33, #32): 0 abertos e audit de produção com 0 vulnerabilidades. O critério 9 segue Parcial só pela página de privacidade, que ainda não tem o prazo de guarda e o contato próprio (#33).

@@ -1,5 +1,7 @@
 # Avaliação — facil-admin-para-voce
 
+> **Registro histórico.** O estado de hoje está em [MVP.md](MVP.md).
+
 > Data: 31/10/2026 · Base: `83de14c`.
 
 ## Evidências
