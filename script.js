@@ -189,8 +189,14 @@ document.addEventListener("DOMContentLoaded", () => {
   /* Ao apertar "Enviar", a mensagem de erro do campo que perde o foco empurraria o botão, e o clique se perderia.
      Nesse momento a validação fica para o envio, que confere todos os campos. */
   let pressingSubmit = false;
-  submitButton.addEventListener("pointerdown", () => { pressingSubmit = true; });
-  ["pointerup", "pointercancel"].forEach((type) => window.addEventListener(type, () => { pressingSubmit = false; }));
+  let releaseTimer;
+  submitButton.addEventListener("pointerdown", () => { clearTimeout(releaseTimer); pressingSubmit = true; });
+  submitButton.addEventListener("click", () => { pressingSubmit = false; });
+  /* No toque, o campo perde o foco só depois que o dedo sai: a folga cobre esse intervalo e quem solta fora do botão. */
+  ["pointerup", "pointercancel"].forEach((type) => window.addEventListener(type, () => {
+    clearTimeout(releaseTimer);
+    releaseTimer = setTimeout(() => { pressingSubmit = false; }, 500);
+  }));
 
   Object.keys(rules).forEach((name) => {
     form.elements[name].addEventListener("blur", () => {

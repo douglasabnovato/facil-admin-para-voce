@@ -340,6 +340,30 @@ test('o botão principal do topo se destaca do fundo e cada botão dos destaques
   expect(nomes.every((n) => /^Pedir orçamento de .+/.test(n))).toBe(true);
 });
 
+test.describe('no toque', () => {
+  test.use({ viewport: { width: 375, height: 800 }, hasTouch: true, isMobile: true });
+  test('o primeiro toque em Enviar conta mesmo com o último campo inválido', async ({ page }) => {
+    await page.goto('/');
+    const form = await preencher(page);
+    await form.locator('[name="message"]').fill('oi');
+    await page.evaluate(() => {
+      window.envios = 0;
+      window.ordem = [];
+      document.querySelector('form').addEventListener('submit', () => { window.envios += 1; }, true);
+      for (const tipo of ['pointerup', 'blur', 'click']) document.addEventListener(tipo, () => window.ordem.push(tipo), true);
+    });
+    const botao = form.locator('.btn-submit');
+    await botao.evaluate((b) => b.scrollIntoView({ block: 'center', behavior: 'instant' }));
+    const caixa = await botao.boundingBox();
+    await page.touchscreen.tap(caixa.x + caixa.width / 2, caixa.y + 5);
+    await expect.poll(() => page.evaluate(() => window.envios), { message: 'envios' }).toBe(1);
+    // No toque, o campo perde o foco depois que o dedo já saiu
+    const ordem = await page.evaluate(() => window.ordem);
+    expect(ordem.indexOf('pointerup')).toBeLessThan(ordem.indexOf('blur'));
+    await expect(form.locator('[name="message"]')).toHaveAttribute('aria-invalid', 'true');
+  });
+});
+
 for (const width of [375, 1366]) {
   test(`em ${width} px, o primeiro clique em Enviar conta mesmo com o último campo inválido`, async ({ page }) => {
     await page.setViewportSize({ width, height: 800 });
