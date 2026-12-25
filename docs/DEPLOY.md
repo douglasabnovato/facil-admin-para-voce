@@ -20,7 +20,7 @@ Publicar uma landing page em HTML, CSS e JavaScript puros (sem build), com formu
 | Mudança | Arquivo | Por quê |
 |---|---|---|
 | `og:image` com endereço absoluto e `og:url` | `index.html` | Redes sociais não resolvem caminho relativo na prévia do link |
-| Workflow sem uso | `deploy.yml` | Com a publicação pela branch, ele fica redundante; apagar ou mover é decisão do responsável (#24) |
+| Workflow sem uso | `deploy.yml` | Apagado em 25/12/2026, por decisão do responsável (#24): a publicação é pela branch |
 | Seção "Em produção" e nota de publicação | `readme.md` | Link da demonstração e forma de publicar |
 
 Já estava pronto do ciclo anterior: `.nojekyll`, imagens em WebP e formulário no Formspree com os campos `origem` e `_subject`.
@@ -36,8 +36,13 @@ Já estava pronto do ciclo anterior: `.nojekyll`, imagens em WebP e formulário 
 - O site responde HTTP 200 em https://douglasabnovato.github.io/facil-admin-para-voce/, e o `index.html`, o `style.css` e o `script.js` publicados são iguais aos da `main` (md5, 16/11/2026).
 - A `main` só recebe PR com os jobs `fluxo` e `links` verdes (ruleset). Por isso o Pages só publica o que passou no CI.
 - Páginas publicadas: `index.html` e `privacidade.html`. Não há build.
-- O `deploy.yml` na raiz não roda (fica fora de `.github/workflows/`). A escolha entre apagá-lo e publicar por Actions é do responsável (#24).
+- O `deploy.yml` da raiz, que nunca rodou, saiu em 25/12/2026 (#24).
 - A medição (GoatCounter) depende da conta do responsável (#19).
+
+### Limites do GitHub Pages (25/12/2026)
+
+- O Pages não deixa configurar cabeçalhos. Todo arquivo sai com `cache-control: max-age=600`, e não há `nosniff`, `Referrer-Policy` nem `X-Frame-Options`. É um limite da hospedagem, não uma falha do site.
+- O cartão do link compartilhado usa `assets/cartao.jpg` (1200×630) com o endereço completo no `index.html`. Se o domínio mudar, trocar lá.
 
 ## 4. Passo a passo (para conferir ou refazer)
 
@@ -45,7 +50,7 @@ Já estava pronto do ciclo anterior: `.nojekyll`, imagens em WebP e formulário 
 
 1. `npm ci` e `npm run links`.
 2. `npx playwright install chromium` e `npm test` (Node 22.12 ou mais novo).
-3. Para abrir no navegador: `npx http-server . -p 4173`, e visitar http://127.0.0.1:4173.
+3. Para abrir no navegador: `npx --no-install http-server . -p 4173 -a 127.0.0.1`, e visitar http://127.0.0.1:4173.
 
 ### Etapa 2 · Publicar
 

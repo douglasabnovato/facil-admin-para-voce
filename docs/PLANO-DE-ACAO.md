@@ -1,5 +1,7 @@
 # Plano de ação — FacilAdmin Para Você
 
+> **Registro histórico.** O estado de hoje está em [MVP.md](MVP.md).
+
 | # | Prioridade | Tarefa | Defeito | Critério | Esforço | Status |
 |---|---|---|---|---|---|---|
 | T01 | Must | Imagens em WebP 1000 px com dimensões e `lazy` | D1 | C8 | 1 | ✅ Feito |

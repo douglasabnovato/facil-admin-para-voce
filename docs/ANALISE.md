@@ -1,5 +1,7 @@
 # Análise do projeto — FacilAdmin Para Você (landing page do marketplace de facilities)
 
+> **Registro histórico.** O estado de hoje está em [MVP.md](MVP.md).
+
 > Data da análise: 27/09/2026 · Branch analisada: `main` · Grupo: **landing page**
 
 ## 1. Contexto de produto
