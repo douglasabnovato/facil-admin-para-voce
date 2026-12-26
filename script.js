@@ -34,15 +34,32 @@ document.addEventListener("DOMContentLoaded", () => {
   const form = document.getElementById("contact-form");
   const reduceMotion = window.matchMedia("(prefers-reduced-motion: reduce)").matches;
 
-  /* Abre ou fecha o menu móvel e sincroniza aria-expanded. */
+  /* A altura do cabeçalho vai para o CSS (scroll-margin-top), para nada parar atrás dele. */
+  new ResizeObserver(() => {
+    document.documentElement.style.setProperty("--altura-cabecalho", `${header.offsetHeight}px`);
+  }).observe(header);
+
+  /* Abre ou fecha o menu móvel e sincroniza aria-expanded. Aberto, o foco entra nele, e o que está atrás fica inerte. */
+  const behindMenu = document.querySelectorAll(".skip-link, main, footer");
   const setMenu = (open) => {
     navMenu.classList.toggle("active", open);
     hamburger.setAttribute("aria-expanded", String(open));
     hamburger.setAttribute("aria-label", open ? "Fechar menu" : "Abrir menu");
-    document.body.style.overflow = open ? "hidden" : "";
+    document.documentElement.style.overflow = open ? "hidden" : "";
+    behindMenu.forEach((element) => { element.inert = open; });
+    if (open) navMenu.querySelector("a").focus({ preventScroll: true });
   };
 
   hamburger.addEventListener("click", () => setMenu(!navMenu.classList.contains("active")));
+  /* Se a tela alarga com o menu aberto (celular deitado), o botão some: fecha para não travar a página. */
+  window.matchMedia("(max-width: 768px)").addEventListener("change", () => setMenu(false));
+  /* Tocar fora do menu aberto também o fecha. O cursor de botão no html (style.css) faz o iPhone mandar esse toque. */
+  document.addEventListener("click", (event) => {
+    if (navMenu.classList.contains("active") && !event.target.closest(".nav-menu, .hamburger-menu")) {
+      setMenu(false);
+      hamburger.focus({ preventScroll: true });
+    }
+  });
   document.addEventListener("keydown", (event) => {
     if (event.key === "Escape" && navMenu.classList.contains("active")) {
       setMenu(false);
@@ -156,9 +173,17 @@ document.addEventListener("DOMContentLoaded", () => {
     });
   });
 
-  // Quem clica num botão de um público chega ao formulário com o perfil já marcado (#60).
+  /* Quem clica num botão de um público chega ao formulário com o perfil já marcado (#60).
+     Se a pessoa já escolheu no próprio campo, vale a escolha dela. A marca fica no histórico da aba,
+     como a lista do pedido, para valer também na volta da página de privacidade. */
+  const profile = form.elements.profile_type;
+  const setProfileChosen = (perfilEscolhido) => history.replaceState({ ...history.state, perfilEscolhido }, "");
+  profile.addEventListener("change", () => setProfileChosen(true));
   document.querySelectorAll("a[data-perfil]").forEach((link) => {
-    link.addEventListener("click", () => { form.elements.profile_type.value = link.dataset.perfil; });
+    link.addEventListener("click", () => {
+      if (profile.value && history.state?.perfilEscolhido) return;
+      profile.value = link.dataset.perfil;
+    });
   });
 
   document.querySelectorAll(".coluna-destaque-card").forEach((column) => {
@@ -230,6 +255,7 @@ document.addEventListener("DOMContentLoaded", () => {
       });
       if (!response.ok) throw new Error(`HTTP ${response.status}`);
       form.reset();
+      setProfileChosen(false);
       clearOrder();
       registrarEvento("pedido-orcamento");
       form.hidden = true;

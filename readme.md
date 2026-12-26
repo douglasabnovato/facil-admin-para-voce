@@ -39,10 +39,10 @@ npx playwright install chromium   # só na primeira vez; baixa o navegador
 ```
 
 ```bash
-PORT=4300 npm test                # 43 testes no navegador (Playwright), com axe
+PORT=4300 npm test                # 61 testes no navegador (Playwright), com axe
 ```
 
-Cuidado: um envio feito na página local chega de verdade ao Formspree. Os testes simulam o envio.
+Cuidado: um envio feito na página local chega de verdade ao Formspree. Os testes simulam o envio, e o `tests/base.mjs` bloqueia o Formspree em todos eles.
 
 ## Publicação
 

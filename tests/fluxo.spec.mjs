@@ -1,4 +1,4 @@
-import { expect, test } from '@playwright/test';
+import { expect, test } from './base.mjs';
 
 const FORMSPREE = 'https://formspree.io/**';
 
@@ -407,3 +407,75 @@ for (const width of [375, 1366]) {
     await expect(form.locator('[name="message"]')).toHaveAttribute('aria-invalid', 'true');
   });
 }
+
+test('sem resposta simulada, o envio é bloqueado e não chega ao Formspree', async ({ page }) => {
+  const falhas = [];
+  page.on('requestfailed', (r) => falhas.push(r.url()));
+  await page.goto('/');
+  const form = await preencher(page);
+  await form.locator('.btn-submit').click();
+  await expect(page.locator('#form-status')).not.toBeEmpty();
+  expect(falhas.filter((u) => u.startsWith('https://formspree.io/'))).toHaveLength(1);
+});
+
+test('a página começa onde o cabeçalho termina, e o cabeçalho acompanha a rolagem', async ({ page }) => {
+  for (const width of [320, 375, 768, 769, 992, 1280]) {
+    await page.setViewportSize({ width, height: 800 });
+    await page.goto('/');
+    const cabecalho = await page.locator('header').boundingBox();
+    const faixa = await page.locator('.faixa-pre-lancamento').boundingBox();
+    expect(Math.abs(faixa.y - (cabecalho.y + cabecalho.height)), `${width} px`).toBeLessThan(1);
+    await page.evaluate(() => window.scrollTo({ top: 3000, behavior: 'instant' }));
+    expect((await page.locator('header').boundingBox()).y, `${width} px, depois de rolar`).toBe(0);
+  }
+});
+
+test('no celular, abrir o menu no meio da página não perde o lugar nem o cabeçalho', async ({ page }) => {
+  await page.setViewportSize({ width: 375, height: 800 });
+  await page.goto('/');
+  await page.evaluate(() => window.scrollTo({ top: 3000, behavior: 'instant' }));
+  const antes = await page.evaluate(() => window.scrollY);
+  await page.locator('.hamburger-menu').click();
+  await expect(page.locator('.hamburger-menu')).toHaveAttribute('aria-expanded', 'true');
+  expect((await page.locator('header').boundingBox()).y).toBe(0);
+  await expect(page.locator('#menu-principal a').first()).toBeInViewport();
+  await page.mouse.move(180, 700);
+  await page.mouse.wheel(0, 600);
+  await page.waitForTimeout(200);
+  expect(await page.evaluate(() => window.scrollY)).toBe(antes);
+  await page.keyboard.press('Escape');
+  expect(await page.evaluate(() => window.scrollY)).toBe(antes);
+});
+
+test('o link do topo não troca o perfil que a pessoa escolheu, nem depois de ler a privacidade', async ({ page }) => {
+  await page.setViewportSize({ width: 1280, height: 800 });
+  await page.goto('/');
+  const perfil = page.locator('#profile-type');
+  const doTopo = page.locator('#menu-principal .btn');
+  // Sem escolha da pessoa, o link marca o perfil.
+  await doTopo.click();
+  await expect(perfil).toHaveValue('condominio');
+  // Com escolha, vale a dela.
+  await perfil.selectOption('fornecedor');
+  await doTopo.click();
+  await expect(perfil).toHaveValue('fornecedor');
+  await page.locator('#contact-form .form-privacy a').click();
+  await page.getByRole('link', { name: 'Voltar para o formulário' }).first().click();
+  await expect(perfil).toHaveValue('fornecedor');
+  await doTopo.click();
+  await expect(perfil).toHaveValue('fornecedor');
+});
+
+test('depois do envio, o perfil volta a acompanhar o link', async ({ page }) => {
+  await page.setViewportSize({ width: 1280, height: 800 });
+  await page.route(FORMSPREE, (r) => r.fulfill({ status: 200, json: { ok: true } }));
+  await page.goto('/');
+  const form = await preencher(page);
+  await form.locator('#profile-type').selectOption('fornecedor');
+  await form.locator('.btn-submit').click();
+  await page.locator('#feedback-ok').click();
+  await page.getByRole('link', { name: 'É fornecedor? Cadastre a sua empresa' }).click();
+  await expect(page.locator('#profile-type')).toHaveValue('fornecedor');
+  await page.locator('#hero .btn').click();
+  await expect(page.locator('#profile-type')).toHaveValue('condominio');
+});

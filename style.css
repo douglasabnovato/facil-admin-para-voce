@@ -79,13 +79,24 @@ html {
     overflow-x: hidden;
 }
 
+html:has(.nav-menu.active) {
+    cursor: pointer;
+}
+
+/* O que recebe o foco ou o # do endereço para abaixo do cabeçalho, com folga para o contorno de foco.
+   O script.js mede a altura de verdade, que muda com a largura e com o tamanho da letra; 106px vale até ele rodar.
+   Não use scroll-padding-top no html: focar um item do próprio cabeçalho faria a página pular. */
+main :is([id], a, button, input, select, textarea),
+footer a {
+    scroll-margin-top: calc(var(--altura-cabecalho, 106px) + 12px);
+}
+
 body {
     font-family: var(--poppins);
     line-height: 1.6;
     color: var(--text-main);
     background-color: var(--bg-app);
     -webkit-font-smoothing: antialiased;
-    overflow-x: hidden;
 }
 
 .container {
@@ -212,8 +223,9 @@ header {
     backdrop-filter: blur(12px);
     -webkit-backdrop-filter: blur(12px);
     padding: 1rem 0;
-    position: fixed;
-    width: 100%;
+    /* sticky: o cabeçalho ocupa o próprio espaço, e a página começa onde ele termina em qualquer largura.
+       Não ponha overflow no body: ele viraria a área de rolagem, e o cabeçalho deixaria de acompanhar. */
+    position: sticky;
     top: 0;
     z-index: 1000;
     border-bottom: 1px solid var(--border);
@@ -2381,7 +2393,6 @@ form[hidden] {
     text-align: center;
     font-size: 0.875rem;
     line-height: 1.4;
-    margin-top: 86px;
 }
 
 .faixa-pre-lancamento + .hero-section {
