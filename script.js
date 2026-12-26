@@ -34,15 +34,25 @@ document.addEventListener("DOMContentLoaded", () => {
   const form = document.getElementById("contact-form");
   const reduceMotion = window.matchMedia("(prefers-reduced-motion: reduce)").matches;
 
-  /* Abre ou fecha o menu móvel e sincroniza aria-expanded. */
+  /* A altura do cabeçalho vai para o CSS (scroll-margin-top), para nada parar atrás dele. */
+  new ResizeObserver(() => {
+    document.documentElement.style.setProperty("--altura-cabecalho", `${header.offsetHeight}px`);
+  }).observe(header);
+
+  /* Abre ou fecha o menu móvel e sincroniza aria-expanded. Aberto, o foco entra nele, e o que está atrás fica inerte. */
+  const behindMenu = document.querySelectorAll(".skip-link, main, footer");
   const setMenu = (open) => {
     navMenu.classList.toggle("active", open);
     hamburger.setAttribute("aria-expanded", String(open));
     hamburger.setAttribute("aria-label", open ? "Fechar menu" : "Abrir menu");
     document.documentElement.style.overflow = open ? "hidden" : "";
+    behindMenu.forEach((element) => { element.inert = open; });
+    if (open) navMenu.querySelector("a").focus({ preventScroll: true });
   };
 
   hamburger.addEventListener("click", () => setMenu(!navMenu.classList.contains("active")));
+  /* Se a tela alarga com o menu aberto (celular deitado), o botão some: fecha para não travar a página. */
+  window.matchMedia("(max-width: 768px)").addEventListener("change", () => setMenu(false));
   document.addEventListener("keydown", (event) => {
     if (event.key === "Escape" && navMenu.classList.contains("active")) {
       setMenu(false);

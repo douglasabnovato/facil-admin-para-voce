@@ -79,6 +79,14 @@ html {
     overflow-x: hidden;
 }
 
+/* O que recebe o foco ou o # do endereço para abaixo do cabeçalho, com folga para o contorno de foco.
+   O script.js mede a altura de verdade, que muda com a largura e com o tamanho da letra; 106px vale até ele rodar.
+   Não use scroll-padding-top no html: focar um item do próprio cabeçalho faria a página pular. */
+main :is([id], a, button, input, select, textarea),
+footer a {
+    scroll-margin-top: calc(var(--altura-cabecalho, 106px) + 12px);
+}
+
 body {
     font-family: var(--poppins);
     line-height: 1.6;
