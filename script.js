@@ -19,10 +19,11 @@ if (deveMedir()) {
   document.head.appendChild(gc);
 }
 
-/* Registra um evento só com o nome; nada do que foi digitado vai junto. */
+/* Registra um evento só com o projeto e o nome, porque vários sites usam a mesma conta (a visita já traz o projeto no caminho); nada do que foi digitado vai junto. */
 const registrarEvento = (nome) => {
+  const path = `facil-admin-para-voce/${nome}`;
   if (window.goatcounter && window.goatcounter.count) {
-    window.goatcounter.count({ path: nome, title: nome, event: true });
+    window.goatcounter.count({ path, title: path, event: true });
   }
 };
 
@@ -155,6 +156,11 @@ document.addEventListener("DOMContentLoaded", () => {
     });
   });
 
+  // Quem clica num botão de um público chega ao formulário com o perfil já marcado (#60).
+  document.querySelectorAll("a[data-perfil]").forEach((link) => {
+    link.addEventListener("click", () => { form.elements.profile_type.value = link.dataset.perfil; });
+  });
+
   document.querySelectorAll(".coluna-destaque-card").forEach((column) => {
     const list = column.querySelector(".lista-itens-compactos");
     const [previous, next] = column.querySelectorAll(".carrossel-setas button");
@@ -185,8 +191,22 @@ document.addEventListener("DOMContentLoaded", () => {
     return !message;
   };
 
+  /* Ao apertar "Enviar", a mensagem de erro do campo que perde o foco empurraria o botão, e o clique se perderia.
+     Nesse momento a validação fica para o envio, que confere todos os campos. */
+  let pressingSubmit = false;
+  let releaseTimer;
+  submitButton.addEventListener("pointerdown", () => { clearTimeout(releaseTimer); pressingSubmit = true; });
+  submitButton.addEventListener("click", () => { pressingSubmit = false; });
+  /* No toque, o campo perde o foco só depois que o dedo sai: a folga cobre esse intervalo e quem solta fora do botão. */
+  ["pointerup", "pointercancel"].forEach((type) => window.addEventListener(type, () => {
+    clearTimeout(releaseTimer);
+    releaseTimer = setTimeout(() => { pressingSubmit = false; }, 500);
+  }));
+
   Object.keys(rules).forEach((name) => {
-    form.elements[name].addEventListener("blur", () => validateField(name));
+    form.elements[name].addEventListener("blur", () => {
+      if (!pressingSubmit) validateField(name);
+    });
   });
 
   form.addEventListener("submit", async (event) => {

@@ -174,6 +174,27 @@ test('no site publicado o script do GoatCounter usa o código do portfólio', as
   );
 });
 
+test('o envio com sucesso conta um pedido-orcamento, e a falha não conta', async ({ page }) => {
+  let status = 500;
+  await page.route(FORMSPREE, (r) => r.fulfill({ status, json: {} }));
+  await page.goto('/');
+  await page.evaluate(() => {
+    window.eventos = [];
+    window.goatcounter = { count: (evento) => window.eventos.push(evento) };
+  });
+  const form = await preencher(page);
+  await form.locator('.btn-submit').click();
+  await expect(page.locator('#form-status')).not.toBeEmpty();
+  expect(await page.evaluate(() => window.eventos)).toEqual([]);
+  status = 200;
+  await form.locator('.btn-submit').click();
+  await expect(page.locator('#form-feedback')).toBeVisible();
+  const eventos = await page.evaluate(() => window.eventos);
+  expect(eventos).toHaveLength(1);
+  expect(eventos[0]).toMatchObject({ path: 'facil-admin-para-voce/pedido-orcamento', event: true });
+  expect(JSON.stringify(eventos)).not.toContain('ana@exemplo.com');
+});
+
 test('o formulário leva à página de privacidade, que explica o uso dos dados', async ({ page }) => {
   await page.goto('/');
   await page.locator('#contact-form .form-privacy a').click();
@@ -311,6 +332,28 @@ test('a página não promete o que ainda não existe', async ({ page }) => {
   for (const m of texto.matchAll(/.{0,40}até 24 ?h/g)) expect(m[0]).toMatch(/Objetivo|Meta/);
 });
 
+test('o topo tem um público, uma ação principal e espaço entre o título e o parágrafo (#60)', async ({ page }) => {
+  for (const width of [1280, 1201, 768, 375, 320]) {
+    await page.setViewportSize({ width, height: 800 });
+    await page.goto('/');
+    const titulo = await page.locator('#hero h1').boundingBox();
+    const texto = await page.locator('#hero h1 + p').boundingBox();
+    expect(texto.y - (titulo.y + titulo.height), `${width} px`).toBeGreaterThanOrEqual(16);
+    expect(await page.evaluate(() => document.documentElement.scrollWidth)).toBeLessThanOrEqual(width);
+  }
+  await expect(page.locator('#hero .btn')).toHaveText(['Pedir orçamento']);
+  await expect(page.locator('.faixa-pre-lancamento')).toContainText('ilustrativos');
+  await page.setViewportSize({ width: 1201, height: 800 });
+  const faixa = await page.locator('.faixa-pre-lancamento').boundingBox();
+  expect(faixa.height, 'aviso em uma linha a 1201 px').toBeLessThan(45);
+
+  const perfil = page.locator('#profile-type');
+  await page.getByRole('link', { name: 'É fornecedor? Cadastre a sua empresa' }).click();
+  await expect(perfil).toHaveValue('fornecedor');
+  await page.locator('#hero .btn').click();
+  await expect(perfil).toHaveValue('condominio');
+});
+
 test('o botão principal do topo se destaca do fundo e cada botão dos destaques diz o serviço', async ({ page }) => {
   await page.goto('/');
   await expect(page.locator('#hero .btn-primary')).toHaveCSS('background-color', 'rgb(255, 255, 255)');
@@ -318,3 +361,49 @@ test('o botão principal do topo se destaca do fundo e cada botão dos destaques
   expect(new Set(nomes).size).toBe(nomes.length);
   expect(nomes.every((n) => /^Pedir orçamento de .+/.test(n))).toBe(true);
 });
+
+test.describe('no toque', () => {
+  test.use({ viewport: { width: 375, height: 800 }, hasTouch: true, isMobile: true });
+  test('o primeiro toque em Enviar conta mesmo com o último campo inválido', async ({ page }) => {
+    await page.goto('/');
+    const form = await preencher(page);
+    await form.locator('[name="message"]').fill('oi');
+    await page.evaluate(() => {
+      window.envios = 0;
+      window.ordem = [];
+      document.querySelector('form').addEventListener('submit', () => { window.envios += 1; }, true);
+      for (const tipo of ['pointerup', 'blur', 'click']) document.addEventListener(tipo, () => window.ordem.push(tipo), true);
+    });
+    const botao = form.locator('.btn-submit');
+    await botao.evaluate((b) => b.scrollIntoView({ block: 'center', behavior: 'instant' }));
+    const caixa = await botao.boundingBox();
+    await page.touchscreen.tap(caixa.x + caixa.width / 2, caixa.y + 5);
+    await expect.poll(() => page.evaluate(() => window.envios), { message: 'envios' }).toBe(1);
+    // No toque, o campo perde o foco depois que o dedo já saiu
+    const ordem = await page.evaluate(() => window.ordem);
+    expect(ordem.indexOf('pointerup')).toBeLessThan(ordem.indexOf('blur'));
+    await expect(form.locator('[name="message"]')).toHaveAttribute('aria-invalid', 'true');
+  });
+});
+
+for (const width of [375, 1366]) {
+  test(`em ${width} px, o primeiro clique em Enviar conta mesmo com o último campo inválido`, async ({ page }) => {
+    await page.setViewportSize({ width, height: 800 });
+    await page.goto('/');
+    const form = await preencher(page);
+    await form.locator('[name="message"]').fill('oi');
+    await page.evaluate(() => {
+      window.envios = 0;
+      document.querySelector('form').addEventListener('submit', () => { window.envios += 1; }, true);
+    });
+    const botao = form.locator('.btn-submit');
+    await botao.evaluate((b) => b.scrollIntoView({ block: 'center', behavior: 'instant' }));
+    const caixa = await botao.boundingBox();
+    // Aperta perto do topo do botão: é onde ele escapava do dedo quando o erro aparecia
+    await page.mouse.move(caixa.x + caixa.width / 2, caixa.y + 5);
+    await page.mouse.down();
+    await page.mouse.up();
+    expect(await page.evaluate(() => window.envios)).toBe(1);
+    await expect(form.locator('[name="message"]')).toHaveAttribute('aria-invalid', 'true');
+  });
+}
