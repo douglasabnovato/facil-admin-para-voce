@@ -1,4 +1,4 @@
-import { expect, test } from '@playwright/test';
+import { expect, test } from './base.mjs';
 
 // Lê o elemento focado: contorno, contraste com o fundo ao redor e se está visível.
 const lerFoco = () => {

@@ -1,5 +1,5 @@
 import AxeBuilder from '@axe-core/playwright';
-import { expect, test } from '@playwright/test';
+import { expect, test } from './base.mjs';
 
 // O app não tem tema escuro próprio (o CSS não usa prefers-color-scheme):
 // o axe roda na tela clara, no computador e no celular.

@@ -39,7 +39,7 @@ document.addEventListener("DOMContentLoaded", () => {
     navMenu.classList.toggle("active", open);
     hamburger.setAttribute("aria-expanded", String(open));
     hamburger.setAttribute("aria-label", open ? "Fechar menu" : "Abrir menu");
-    document.body.style.overflow = open ? "hidden" : "";
+    document.documentElement.style.overflow = open ? "hidden" : "";
   };
 
   hamburger.addEventListener("click", () => setMenu(!navMenu.classList.contains("active")));
@@ -156,9 +156,17 @@ document.addEventListener("DOMContentLoaded", () => {
     });
   });
 
-  // Quem clica num botão de um público chega ao formulário com o perfil já marcado (#60).
+  /* Quem clica num botão de um público chega ao formulário com o perfil já marcado (#60).
+     Se a pessoa já escolheu no próprio campo, vale a escolha dela. A marca fica no histórico da aba,
+     como a lista do pedido, para valer também na volta da página de privacidade. */
+  const profile = form.elements.profile_type;
+  const setProfileChosen = (perfilEscolhido) => history.replaceState({ ...history.state, perfilEscolhido }, "");
+  profile.addEventListener("change", () => setProfileChosen(true));
   document.querySelectorAll("a[data-perfil]").forEach((link) => {
-    link.addEventListener("click", () => { form.elements.profile_type.value = link.dataset.perfil; });
+    link.addEventListener("click", () => {
+      if (profile.value && history.state?.perfilEscolhido) return;
+      profile.value = link.dataset.perfil;
+    });
   });
 
   document.querySelectorAll(".coluna-destaque-card").forEach((column) => {
@@ -230,6 +238,7 @@ document.addEventListener("DOMContentLoaded", () => {
       });
       if (!response.ok) throw new Error(`HTTP ${response.status}`);
       form.reset();
+      setProfileChosen(false);
       clearOrder();
       registrarEvento("pedido-orcamento");
       form.hidden = true;
