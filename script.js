@@ -156,6 +156,11 @@ document.addEventListener("DOMContentLoaded", () => {
     });
   });
 
+  // Quem clica num botão de um público chega ao formulário com o perfil já marcado (#60).
+  document.querySelectorAll("a[data-perfil]").forEach((link) => {
+    link.addEventListener("click", () => { form.elements.profile_type.value = link.dataset.perfil; });
+  });
+
   document.querySelectorAll(".coluna-destaque-card").forEach((column) => {
     const list = column.querySelector(".lista-itens-compactos");
     const [previous, next] = column.querySelectorAll(".carrossel-setas button");

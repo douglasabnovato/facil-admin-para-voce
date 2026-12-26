@@ -332,6 +332,28 @@ test('a página não promete o que ainda não existe', async ({ page }) => {
   for (const m of texto.matchAll(/.{0,40}até 24 ?h/g)) expect(m[0]).toMatch(/Objetivo|Meta/);
 });
 
+test('o topo tem um público, uma ação principal e espaço entre o título e o parágrafo (#60)', async ({ page }) => {
+  for (const width of [1280, 1201, 768, 375, 320]) {
+    await page.setViewportSize({ width, height: 800 });
+    await page.goto('/');
+    const titulo = await page.locator('#hero h1').boundingBox();
+    const texto = await page.locator('#hero h1 + p').boundingBox();
+    expect(texto.y - (titulo.y + titulo.height), `${width} px`).toBeGreaterThanOrEqual(16);
+    expect(await page.evaluate(() => document.documentElement.scrollWidth)).toBeLessThanOrEqual(width);
+  }
+  await expect(page.locator('#hero .btn')).toHaveText(['Pedir orçamento']);
+  await expect(page.locator('.faixa-pre-lancamento')).toContainText('ilustrativos');
+  await page.setViewportSize({ width: 1201, height: 800 });
+  const faixa = await page.locator('.faixa-pre-lancamento').boundingBox();
+  expect(faixa.height, 'aviso em uma linha a 1201 px').toBeLessThan(45);
+
+  const perfil = page.locator('#profile-type');
+  await page.getByRole('link', { name: 'É fornecedor? Cadastre a sua empresa' }).click();
+  await expect(perfil).toHaveValue('fornecedor');
+  await page.locator('#hero .btn').click();
+  await expect(perfil).toHaveValue('condominio');
+});
+
 test('o botão principal do topo se destaca do fundo e cada botão dos destaques diz o serviço', async ({ page }) => {
   await page.goto('/');
   await expect(page.locator('#hero .btn-primary')).toHaveCSS('background-color', 'rgb(255, 255, 255)');
