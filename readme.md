@@ -4,11 +4,11 @@ Página para o condomínio escolher serviços e pedir orçamento de tudo num env
 
 **No ar:** [douglasabnovato.github.io/facil-admin-para-voce](https://douglasabnovato.github.io/facil-admin-para-voce/)
 
-![Início no computador: o menu, a faixa que avisa que os números são ilustrativos, o título, o botão Pedir orçamento e o link para o fornecedor cadastrar a empresa](.github/capturas/inicio-computador.webp)
+![Início no computador: o menu, a faixa que avisa que os números são ilustrativos, o título, o botão Pedir orçamento e o link para o fornecedor cadastrar a empresa](.github/capturas/inicio-computador-2026-12-26.jpg)
 
-<img src=".github/capturas/inicio-celular.webp" width="300" alt="Início no celular, a 375 px: a faixa de pré-lançamento, o título, o botão e o link do fornecedor"> <img src=".github/capturas/cotacao-celular.webp" width="300" alt="Formulário de cotação no celular, com nome, WhatsApp, e-mail e perfil">
+<img src=".github/capturas/inicio-celular-2026-12-26.jpg" width="300" alt="Início no celular, a 375 px: a faixa de pré-lançamento, o título, o botão e o link do fornecedor"> <img src=".github/capturas/cotacao-celular-2026-12-26.jpg" width="300" alt="Formulário de cotação no celular, com o título e os campos nome e WhatsApp vazios">
 
-*Telas de 25/12/2026, da versão que está para ser publicada.*
+*Telas do site no ar em 26/12/2026. Nenhum formulário foi enviado.*
 
 > **Pré-lançamento.** Preços, selos, avaliações, depoimentos e números da página são exemplos, e a página avisa isso no topo e nas seções de ofertas, pacotes, destaques e depoimentos. O que fica e o que sai está na [#17](https://github.com/douglasabnovato/facil-admin-para-voce/issues/17).
 
