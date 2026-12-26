@@ -53,6 +53,13 @@ document.addEventListener("DOMContentLoaded", () => {
   hamburger.addEventListener("click", () => setMenu(!navMenu.classList.contains("active")));
   /* Se a tela alarga com o menu aberto (celular deitado), o botão some: fecha para não travar a página. */
   window.matchMedia("(max-width: 768px)").addEventListener("change", () => setMenu(false));
+  /* Tocar fora do menu aberto também o fecha. O cursor de botão no html (style.css) faz o iPhone mandar esse toque. */
+  document.addEventListener("click", (event) => {
+    if (navMenu.classList.contains("active") && !event.target.closest(".nav-menu, .hamburger-menu")) {
+      setMenu(false);
+      hamburger.focus({ preventScroll: true });
+    }
+  });
   document.addEventListener("keydown", (event) => {
     if (event.key === "Escape" && navMenu.classList.contains("active")) {
       setMenu(false);

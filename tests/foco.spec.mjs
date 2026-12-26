@@ -157,3 +157,20 @@ test('no meio da página, focar um item do cabeçalho não faz a página pular',
   await page.waitForTimeout(300);
   expect(await page.evaluate(() => window.scrollY)).toBe(3000);
 });
+
+test('no celular, tocar fora do menu aberto fecha e não aciona o que está atrás', async ({ page }) => {
+  await page.setViewportSize({ width: 375, height: 800 });
+  await page.goto('/');
+  const botao = page.locator('.hamburger-menu');
+  await botao.click();
+  // Dentro do menu, fora dos links: continua aberto.
+  await page.locator('#menu-principal').click({ position: { x: 4, y: 4 } });
+  await expect(botao).toHaveAttribute('aria-expanded', 'true');
+  const alvo = await page.locator('#hero .btn').last().boundingBox();
+  const menu = await page.locator('#menu-principal').boundingBox();
+  expect(alvo.y, 'o botão de trás está abaixo do menu').toBeGreaterThan(menu.y + menu.height);
+  await page.mouse.click(alvo.x + alvo.width / 2, alvo.y + alvo.height / 2);
+  await expect(botao).toHaveAttribute('aria-expanded', 'false');
+  await expect(botao).toBeFocused();
+  expect(await page.evaluate(() => window.scrollY)).toBe(0);
+});
