@@ -121,6 +121,90 @@ test('o pedido junta vários pacotes, permite remover e vai no envio', async ({ 
   await expect(page.locator('#pedido')).toBeHidden();
 });
 
+test('o "+" dos destaques põe o serviço no pedido, junto com os pacotes, e vai no envio (#64)', async ({ page }) => {
+  // Sem a rolagem animada, que faria os 11 cliques passarem do tempo do teste
+  await page.emulateMedia({ reducedMotion: 'reduce' });
+  let enviado = '';
+  await page.route(FORMSPREE, (r) => {
+    enviado = r.request().postData() || '';
+    return r.fulfill({ status: 200, json: { ok: true } });
+  });
+  await page.goto('/');
+  const itens = page.locator('.item-compacto');
+  const nomes = (await itens.locator('h4').allTextContents()).map((n) => n.trim());
+  expect(nomes).toHaveLength(9);
+  const lista = page.locator('#pedido-lista li');
+  for (const nome of nomes) await page.getByRole('link', { name: `Pedir orçamento de ${nome}`, exact: true }).click();
+  await expect(lista.locator('span')).toHaveText(nomes.map((n) => `${n}, quantidade 1`));
+  await expect(page.locator('#name')).toBeFocused();
+  await expect(page.locator('#profile-type')).toHaveValue('condominio');
+
+  // O mesmo serviço de novo não duplica, e um pacote entra na mesma lista
+  await itens.first().locator('.btn-mini-add').click();
+  await expect(lista).toHaveCount(9);
+  await page.locator('.js-orcamento').first().click();
+  await expect(lista).toHaveCount(10);
+
+  await page.getByRole('button', { name: `Remover ${nomes[0]} do pedido` }).click();
+  await expect(lista).toHaveCount(9);
+  await expect(page.locator('#message')).not.toHaveValue(new RegExp(literal(nomes[0])));
+  await expect(page.locator('#message')).toHaveValue(new RegExp(`${literal(nomes[1])}.*${literal(nomes[8])}`));
+
+  await page.locator('#name').fill('Ana Souza');
+  await page.locator('#phone').fill('32999990000');
+  await page.locator('#email').fill('ana@exemplo.com');
+  await page.locator('#contact-form .btn-submit').click();
+  await expect(page.locator('#form-feedback')).toBeVisible();
+  const campo = enviado.split('name="itens_pedido"')[1].split('------')[0];
+  expect(campo).toContain(nomes[1]);
+  expect(campo).toContain(nomes[8]);
+  expect(campo).not.toContain(nomes[0]);
+});
+
+test('o "+" não troca a mensagem nem o perfil que a pessoa escolheu (#64)', async ({ page }) => {
+  await page.goto('/');
+  await page.locator('#message').fill('Preciso também de vistoria no telhado.');
+  const outro = await page.locator('#profile-type option').last().getAttribute('value');
+  await page.locator('#profile-type').selectOption(outro);
+  await page.locator('.btn-mini-add').first().click();
+  await expect(page.locator('#pedido-lista li')).toHaveCount(1);
+  await expect(page.locator('#message')).toHaveValue('Preciso também de vistoria no telhado.');
+  await expect(page.locator('#profile-type')).toHaveValue(outro);
+});
+
+test('sem resposta em 20 segundos, o envio avisa que não confirmou e mantém tudo (#63)', async ({ page }) => {
+  let pedidos = 0;
+  let responder = false;
+  await page.route(FORMSPREE, (r) => {
+    pedidos += 1;
+    return responder ? r.fulfill({ status: 200, json: { ok: true } }) : undefined;
+  });
+  await page.clock.install();
+  await page.goto('/');
+  await page.locator('.btn-mini-add').first().click();
+  const form = await preencher(page);
+  const botao = form.locator('.btn-submit');
+  await botao.click();
+  await expect(botao).toBeDisabled();
+  await expect.poll(() => pedidos).toBe(1);
+  await page.clock.runFor(19000);
+  await expect(botao).toBeDisabled();
+  await page.clock.runFor(1500);
+  await expect(page.locator('#form-status')).toContainText('Não deu para confirmar o envio');
+  await expect(page.locator('#form-status')).toContainText('pode ter chegado');
+  await expect(botao).toBeEnabled();
+  await expect(botao).not.toContainText('Enviando');
+  await expect(page.locator('#name')).toHaveValue('Ana Souza');
+  await expect(page.locator('#message')).toHaveValue('Preciso de orçamento de limpeza para 40 unidades.');
+  await expect(page.locator('#pedido-lista li')).toHaveCount(1);
+
+  // Tentar de novo funciona, e o aviso antigo some
+  responder = true;
+  await botao.click();
+  await expect(page.locator('#form-feedback')).toBeVisible();
+  await expect(page.locator('#form-status')).toBeEmpty();
+});
+
 test('a mensagem escrita pela pessoa não é apagada ao adicionar pacote', async ({ page }) => {
   await page.goto('/');
   await page.locator('#message').fill('Preciso também de vistoria no telhado.');

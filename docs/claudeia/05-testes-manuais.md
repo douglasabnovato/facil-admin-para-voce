@@ -21,7 +21,7 @@
 | 2.2 | Clicar em Categorias, Para Quem é, Como Funciona, Avaliações | Rola até a seção; o título não fica escondido sob o cabeçalho fixo | [ ] |
 | 2.3 | Clicar no logo | Volta ao topo | [ ] |
 | 2.4 | Rolar mais de 50 px | Cabeçalho muda de estilo (classe `scrolled`) | [ ] |
-| 2.5 | Clicar em "Fazer Cotação Rápida" e em qualquer "Ver Opções"/"Ver Condições"/"+" | Rola até o formulário de contato | [ ] |
+| 2.5 | Clicar em "Fazer Cotação Rápida" e em qualquer "Ver Opções"/"Ver Condições" | Rola até o formulário de contato | [ ] |
 | 2.6 | Clicar nos ícones de LinkedIn/Instagram/WhatsApp do rodapé | Hoje: não levam a lugar nenhum (placeholder "em breve"). Registrar se já houver links reais | [ ] |
 
 ## 3. Pacotes e pedido de orçamento
@@ -40,6 +40,7 @@
 | 4.1 | Em "Mais Contratados", clicar "→" | O primeiro item vai para o fim | [ ] |
 | 4.2 | Clicar "←" | O último item volta para o início | [ ] |
 | 4.3 | Repetir em "Tendências em Facilities" e "Recém-Chegados" | Cada coluna gira de forma independente | [ ] |
+| 4.4 | Clicar no "+" de dois serviços | Os dois aparecem em "Seu pedido", com quantidade 1, e na mensagem; "Remover" tira cada um | [ ] |
 
 ## 5. Formulário (regra de negócio: captura e qualificação do lead)
 

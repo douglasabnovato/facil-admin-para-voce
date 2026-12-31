@@ -77,7 +77,7 @@ document.addEventListener("DOMContentLoaded", () => {
   document.querySelectorAll('a[href^="#"]').forEach((anchor) => {
     anchor.addEventListener("click", (event) => {
       const targetId = anchor.getAttribute("href");
-      if (targetId === "#" || anchor.classList.contains("js-orcamento")) return;
+      if (targetId === "#" || anchor.matches(".js-orcamento, .btn-mini-add")) return;
       const target = document.querySelector(targetId);
       if (!target) return;
       event.preventDefault();
@@ -86,7 +86,7 @@ document.addEventListener("DOMContentLoaded", () => {
     });
   });
 
-  /* Pedido com vários pacotes: cada item entra uma vez; adicionar de novo atualiza métrica e quantidade. */
+  /* Pedido com vários pacotes e serviços: cada item entra uma vez; adicionar de novo atualiza métrica e quantidade. */
   const order = new Map();
   const orderBox = document.getElementById("pedido");
   const orderList = document.getElementById("pedido-lista");
@@ -173,6 +173,19 @@ document.addEventListener("DOMContentLoaded", () => {
     });
   });
 
+  /* O "+" das listas de destaque põe o serviço no pedido, com quantidade 1 (#64). O perfil já escolhido não muda. */
+  document.querySelectorAll(".item-compacto").forEach((item) => {
+    const link = item.querySelector(".btn-mini-add");
+    if (!link) return;
+    link.addEventListener("click", (event) => {
+      event.preventDefault();
+      addToOrder(item.querySelector("h4").textContent.trim(), "", 1);
+      if (!form.elements.profile_type.value) form.elements.profile_type.value = "condominio";
+      scrollToSection(document.getElementById("contato"));
+      form.elements.name.focus({ preventScroll: true });
+    });
+  });
+
   /* Quem clica num botão de um público chega ao formulário com o perfil já marcado (#60).
      Se a pessoa já escolheu no próprio campo, vale a escolha dela. A marca fica no histórico da aba,
      como a lista do pedido, para valer também na volta da página de privacidade. */
@@ -234,6 +247,9 @@ document.addEventListener("DOMContentLoaded", () => {
     });
   });
 
+  /* Sem resposta neste prazo, o envio para de esperar e devolve o botão (#63). */
+  const PRAZO_DO_ENVIO = 20000;
+
   form.addEventListener("submit", async (event) => {
     event.preventDefault();
     status.textContent = "";
@@ -247,8 +263,11 @@ document.addEventListener("DOMContentLoaded", () => {
     submitButton.disabled = true;
     submitButton.innerHTML = '<svg class="icone fa-spin" aria-hidden="true" focusable="false"><use href="#i-spinner"/></svg> Enviando solicitação...';
 
+    const controle = new AbortController();
+    const prazo = setTimeout(() => controle.abort(), PRAZO_DO_ENVIO);
     try {
       const response = await fetch(form.action, {
+        signal: controle.signal,
         method: "POST",
         body: new FormData(form),
         headers: { Accept: "application/json" },
@@ -262,8 +281,11 @@ document.addEventListener("DOMContentLoaded", () => {
       feedback.hidden = false;
       feedback.focus();
     } catch (error) {
-      status.textContent = "Não foi possível enviar agora. Verifique sua conexão e tente de novo. O que você escreveu continua aqui.";
+      status.textContent = controle.signal.aborted
+        ? "Não deu para confirmar o envio: a resposta demorou demais. Seu pedido pode ter chegado. Se preferir, envie de novo; o que você escreveu continua aqui."
+        : "Não foi possível enviar agora. Verifique sua conexão e tente de novo. O que você escreveu continua aqui.";
     } finally {
+      clearTimeout(prazo);
       submitButton.disabled = false;
       submitButton.innerHTML = originalText;
     }
